@@ -264,7 +264,7 @@ const description =
 				ctaLabel: "Réserver une séance découverte", ctaUrl: "/#decouverte" },
 			{ max: 36, profil: "Prêt pour l'automatisation",
 				desc: "Ton organisation et ta vente sont solides : tu es prêt à déléguer à l'IA pour gagner du temps.",
-				ctaLabel: "Demander l'audit automatisation", ctaUrl: "/#register" },
+					ctaLabel: "Demander un diagnostic IA", ctaUrl: "/#diagnostic-ia" },
 		];
 
 		// ---- STATE ----
@@ -417,7 +417,7 @@ const description =
 					${bar("IA & Automatisation", scores.ia)}
 					${insightBlock}
 					<a class="aq-cta" href="${profil.ctaUrl}">${profil.ctaLabel}</a>
-					${leadNonEnregistre ? `<p class="aq-error">Ton résultat n'a pas pu m'être transmis. Pour que je te recontacte, écris-moi à <a href="mailto:alexandre.boehler@gmail.com">alexandre.boehler@gmail.com</a>.</p>` : ""}
+					${leadNonEnregistre ? `<p class="aq-error">Ton résultat n'a pas pu m'être transmis. Pour que je te recontacte, écris-moi à <a href="mailto:contact@senria.app">contact@senria.app</a>.</p>` : ""}
 				</div>`;
 		}
 

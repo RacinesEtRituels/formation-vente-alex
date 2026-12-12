@@ -1,76 +1,134 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import { coachingOffers } from "../data/coaching-offers";
+import { seller } from "../data/seller.mjs";
+const emailLink = `mailto:${seller.email}`;
 ---
 
-<Layout title="Conditions Générales de Vente | Ateliers Vente avec Alex">
-	<h1>Conditions Générales de Vente</h1>
+<Layout title="Conditions générales de vente | Senria Entreprise">
+	<h1>Conditions générales de vente</h1>
+	<p>Version du 6 décembre 2026</p>
 
-	<h2>Article 1 — Objet</h2>
+	<h2>Article 1 — Prestataire et champ d’application</h2>
 	<p>
-		Les présentes CGV régissent la vente de sessions de coaching commercial
-		individuel (« modules ») proposées par <span class="placeholder"
-			>[À COMPLÉTER : nom / raison sociale]</span
-		> (« le Prestataire ») à toute personne physique ou morale (« le
-		Client ») via le présent site.
+		Les prestations de Senria Entreprise sont proposées par {seller.name},
+		établi au {seller.address}. SIREN {seller.siren}. SIRET du siège {seller.siret}.
+	</p>
+	<p>
+		Pour toute question ou réclamation, contactez le prestataire par e-mail à
+		<a href={emailLink}>{seller.email}</a> ou par téléphone au
+		<a href={seller.phoneLink}>{seller.phone}</a>.
+	</p>
+	<p>
+		Ces conditions s’appliquent aux séances individuelles de coaching commercial
+		réservées sur le site et aux prestations d’automatisation IA dont le devis
+		renvoie à ces conditions.
 	</p>
 
-	<h2>Article 2 — Prestations et prix</h2>
+	<h2>Article 2 — Coaching commercial</h2>
+	<p>Les séances se déroulent en visio ou, sur demande, en présentiel à Mornant (69440).</p>
+	<ul>
+		{coachingOffers.map((offer) => <li>{offer.title} · {offer.duration} · {offer.price} €</li>)}
+	</ul>
 	<p>
-		Les prestations sont des sessions de coaching individuelles, réalisées
-		en visioconférence ou en présentiel à Mornant (69440), au choix du
-		Client. Les prix en vigueur sont ceux affichés sur le site au moment de
-		la commande : 150 € par module, 490 € pour le pack de 4 modules. Prix
-		exprimés en euros, <span class="placeholder"
-			>[À COMPLÉTER : "TVA non applicable, art. 293 B du CGI" si
-			micro-entreprise, sinon mention TTC]</span
-		>.
+		Les prix sont exprimés en euros. {seller.vatNotice}.
+		Le prix est celui affiché au moment de la commande. Le règlement intégral
+		s’effectue en ligne via Stripe et la commande est confirmée par e-mail.
+	</p>
+	<p>
+		Le prestataire contacte le client sous 24 heures ouvrées après le paiement
+		pour fixer la date. Pour le client consommateur, à défaut de date ou de délai
+		convenu, la prestation est fournie au plus tard dans les 30 jours suivant la
+		conclusion du contrat, conformément à l’article L. 216-1 du Code de la
+		consommation. Les séances sont à utiliser dans les 12 mois suivant la commande.
+	</p>
+	<p>
+		Une séance peut être reportée sans frais jusqu’à 48 heures avant le
+		rendez-vous. En cas d’annulation par le client moins de 48 heures avant le
+		rendez-vous, seule la séance concernée est due. Ces modalités s’appliquent
+		sous réserve du droit de rétractation et des autres droits légaux du client.
 	</p>
 
-	<h2>Article 3 — Commande et paiement</h2>
+	<h2>Article 3 — Diagnostic et automatisation IA</h2>
 	<p>
-		La commande est effectuée en ligne via la plateforme de paiement
-		sécurisée Stripe. Elle est ferme et définitive à réception du paiement
-		intégral. Le Client reçoit une confirmation par email.
+		La demande de diagnostic par e-mail ouvre un échange sur les besoins du client.
+		Avant tout engagement, le prestataire indique le contenu, le prix et les
+		modalités du diagnostic. La commande et le début du diagnostic supposent
+		l’accord écrit du client sur cette proposition.
+	</p>
+	<p>
+		Pour une installation, le devis précise le périmètre, les livrables, les
+		délais, le prix et les modalités de règlement. Il indique, le cas échéant,
+		les abonnements et frais d’outils tiers ainsi que le support prévu. Le
+		prestataire commence l’installation après acceptation écrite du devis et, le
+		cas échéant, règlement de l’acompte prévu.
+	</p>
+	<p>
+		Pour les clients professionnels, tout retard de paiement à compter du lendemain
+		de l’échéance indiquée sur la facture entraîne, sans rappel, des pénalités au
+		taux de refinancement de la Banque centrale européenne majoré de dix points
+		de pourcentage et une indemnité forfaitaire de 40 € pour frais de
+		recouvrement, conformément aux articles L. 441-10 et D. 441-5 du Code de
+		commerce. Aucun escompte pour paiement anticipé, sauf indication prévue au devis.
 	</p>
 
-	<h2>Article 4 — Planification des sessions</h2>
+	<h2>Article 4 — Droit de rétractation du consommateur</h2>
 	<p>
-		Le Prestataire contacte le Client sous 24 heures ouvrées après le
-		paiement afin de convenir d'une date de session. Toute session peut
-		être reportée sans frais jusqu'à 48 heures avant la date convenue. En
-		cas d'annulation par le Client moins de 48 heures avant la session, la
-		session est due. Les sessions doivent être consommées dans un délai de
-		12 mois à compter de la commande.
+		Pour un contrat conclu à distance, le client consommateur peut se rétracter
+		sans motif dans les 14 jours suivant la conclusion du contrat. Il peut utiliser
+		le <a href="#modele-retractation">modèle ci-dessous</a> ou adresser une
+		déclaration claire par e-mail à <a href={emailLink}>{seller.email}</a> ou par
+		courrier à l’adresse du prestataire.
+	</p>
+	<p>
+		Pour commencer une prestation payante avant la fin de ce délai, le prestataire
+		recueille la demande expresse du client et sa reconnaissance de la perte du
+		droit de rétractation après exécution complète. Si le client se rétracte
+		après un début d’exécution à sa demande expresse, le montant éventuellement
+		dû correspond à la part du service déjà fournie, dans les conditions de
+		l’article L. 221-25 du Code de la consommation.
+	</p>
+	<p>
+		Le remboursement intervient au plus tard 14 jours après réception de la
+		demande, par le moyen de paiement utilisé à l’achat sauf accord exprès sur
+		un autre moyen sans frais pour le client.
 	</p>
 
-	<h2>Article 5 — Droit de rétractation</h2>
+	<h2>Article 5 — Exécution des prestations</h2>
 	<p>
-		Conformément aux articles L221-18 et suivants du Code de la
-		consommation, le Client consommateur dispose d'un délai de 14 jours à
-		compter de la commande pour exercer son droit de rétractation, sans
-		avoir à motiver sa décision, en écrivant à <a
-			href="mailto:alexandre.boehler@gmail.com"
-			>alexandre.boehler@gmail.com</a
-		>. Si le Client demande expressément que la prestation débute avant la
-		fin de ce délai et qu'elle est pleinement exécutée, il renonce à son
-		droit de rétractation (art. L221-28 du Code de la consommation). En cas
-		de rétractation valable, le remboursement intervient sous 14 jours.
+		Le prestataire réalise la prestation convenue. Les résultats commerciaux et
+		les gains de temps dépendent notamment des outils, des données et de
+		l’utilisation des solutions par le client. Les exemples et estimations
+		sont communiqués à titre indicatif.
 	</p>
 
-	<h2>Article 6 — Responsabilité</h2>
+	<h2>Article 6 — Réclamations et médiation</h2>
 	<p>
-		Les sessions constituent un accompagnement pédagogique. Le Prestataire
-		est tenu à une obligation de moyens ; les résultats commerciaux du
-		Client dépendent de nombreux facteurs qui lui sont propres et ne
-		sauraient être garantis.
+		Le client peut adresser sa réclamation à <a href={emailLink}>{seller.email}</a>.
+		Après une réclamation écrite restée sans solution, le client consommateur
+		peut saisir gratuitement le Centre de la médiation de la consommation des
+		conciliateurs de justice (CM2C), 49 rue de Ponthieu, 75008 Paris,
+		<a href="https://www.cm2c.net/declarer-un-litige.php">sur le site de CM2C</a>
+		ou par courrier.
+	</p>
+	<p>
+		Le droit français s’applique, sous réserve des protections impératives
+		dont bénéficie le client consommateur. À défaut d’accord amiable, le litige
+		relève des juridictions compétentes selon les règles applicables.
 	</p>
 
-	<h2>Article 7 — Médiation et litiges</h2>
+	<h2 id="modele-retractation">Modèle de formulaire de rétractation</h2>
+	<p>Complétez et envoyez ce modèle si vous souhaitez vous rétracter.</p>
 	<p>
-		En cas de litige, le Client consommateur peut recourir gratuitement à
-		un médiateur de la consommation : <span class="placeholder"
-			>[À COMPLÉTER : nom et coordonnées du médiateur choisi]</span
-		>. À défaut de résolution amiable, les tribunaux français sont
-		compétents.
+		Destinataire — {seller.name}, {seller.address}
+		(<a href={emailLink}>{seller.email}</a>).
 	</p>
+	<p>Je vous informe que je me rétracte du contrat relatif à la prestation suivante.</p>
+	<ul>
+		<li>Prestation et référence de commande</li>
+		<li>Date de commande</li>
+		<li>Nom et adresse du ou des consommateurs</li>
+		<li>Date de la demande</li>
+		<li>Signature, uniquement si vous envoyez ce formulaire sur papier</li>
+	</ul>
 </Layout>

@@ -95,8 +95,15 @@ a {
 	text-decoration: none;
 }
 
-.brand span {
-	color: var(--accent);
+.brand {
+	display: inline-flex;
+	align-items: center;
+}
+
+.brand .brand-logo {
+	display: block;
+	height: 44px;
+	width: auto;
 }
 
 .nav-links a,

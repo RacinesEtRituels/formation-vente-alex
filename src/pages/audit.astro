@@ -1,5 +1,9 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import { artisanOffers } from "../data/artisan-offers";
+
+// Formules et prix passés au script du quiz (une seule source : src/data/artisan-offers.ts).
+const OFFERS = artisanOffers.map(({ slug, title, setup, monthly }) => ({ slug, title, setup, monthly }));
 
 // URL publique du projet Supabase (non secrète). Fallback si la variable
 // d'environnement n'est pas définie sur Vercel.
@@ -10,18 +14,18 @@ const SUPABASE_URL =
 // Edge Function qui enregistre le lead + notifie Telegram. Aucune clé côté client.
 const AUDIT_ENDPOINT = `${SUPABASE_URL}/functions/v1/audit-lead-alex`;
 
-const title = "Quiz — Où en êtes-vous dans votre activité ? | La Méthode Alex";
+const title = "Questionnaire artisans — Où perdez-vous du temps ? | Senria Entreprise";
 const description =
-	"12 questions, 3 minutes. Un diagnostic sur votre organisation, votre système de vente et votre usage de l'IA, avec une recommandation personnalisée.";
+	"12 questions, 3 minutes. Vos devis, votre visibilité sur Google, vos mails et vos appels : voyez ce qui vaut la peine d'être automatisé, et ce qui ne le vaut pas.";
 ---
 
 <Layout title={title} description={description} noindex={false}>
 	<div class="audit-intro-head">
 		<h1>Faites le point en 3 minutes</h1>
 		<p>
-			12 questions sur votre organisation, votre système de vente et
-			votre usage de l'IA. À la fin, vous obtenez votre profil et la
-			prochaine étape la plus utile pour vous.
+			12 questions sur vos devis, votre visibilité sur Google, vos mails
+			et vos appels. À la fin, vous voyez quelle formule vous ferait
+			vraiment gagner du temps, ou si aucune ne vaut la peine.
 		</p>
 	</div>
 
@@ -208,72 +212,65 @@ const description =
 	}
 </style>
 
-<script is:inline define:vars={{ AUDIT_ENDPOINT }}>
+<script is:inline define:vars={{ AUDIT_ENDPOINT, OFFERS }}>
 	(function () {
-		// ---- QUESTIONS (12 questions, 3 catégories, options notées 0 à 3) ----
+		// ---- QUESTIONS : 12 questions, 3 thèmes de 4 questions, chaque réponse notée 0 à 3 ----
+		// Ici, plus la note est haute, plus il y a de temps à gagner (0 = rien à automatiser).
+		// Les clés organisation / vente / ia sont gardées pour la fonction audit-lead-alex
+		// (colonnes score_organisation, score_vente, score_ia, 0 à 12 chacune) :
+		//   organisation = devis et paperasse -> « Devis du camion »
+		//   vente        = être trouvé sur Google -> « On vous trouve »
+		//   ia           = mails, appels et relances -> « Bureau »
+		// Chaque option d'une question a une note différente (la sélection s'appuie dessus).
 		const QUESTIONS = [
-			// ORGANISATION
-			{ cat: "organisation", label: "Organisation", q: "Combien de temps passes-tu chaque semaine sur des tâches administratives répétitives (devis, factures, relances) ?",
-				options: [["Moins d'1h", 3], ["1 à 3h", 2], ["3 à 6h", 1], ["Plus de 6h", 0]] },
-			{ cat: "organisation", label: "Organisation", q: "As-tu un système pour suivre tes clients et prospects (CRM, tableau, fichier) ?",
-				options: [["Oui, structuré et à jour", 3], ["Oui, mais pas à jour", 2], ["Un fichier basique", 1], ["Non, rien", 0]] },
-			{ cat: "organisation", label: "Organisation", q: "Tes tâches répétitives (envoi de mails, rappels, factures) sont-elles automatisées ?",
-				options: [["Oui, la plupart", 3], ["Certaines", 2], ["Une ou deux", 1], ["Aucune", 0]] },
-			{ cat: "organisation", label: "Organisation", q: "Sens-tu que ton organisation actuelle limite ta croissance ?",
-				options: [["Pas du tout", 3], ["Un peu", 2], ["Beaucoup", 1], ["Complètement", 0]] },
-			// VENTE
-			{ cat: "vente", label: "Système de vente", q: "As-tu un tunnel de vente clair, de la prise de contact à la signature ?",
-				options: [["Oui, formalisé", 3], ["Oui, informel", 2], ["Vague", 1], ["Non", 0]] },
-			{ cat: "vente", label: "Système de vente", q: "Que fais-tu des prospects qui ne répondent pas tout de suite ?",
-				options: [["Relance systématique programmée", 3], ["Je relance parfois", 2], ["Je relance rarement", 1], ["Je ne relance pas", 0]] },
-			{ cat: "vente", label: "Système de vente", q: "Ton offre est-elle claire pour un client en 30 secondes ?",
-				options: [["Très claire", 3], ["Plutôt claire", 2], ["Floue", 1], ["Pas du tout", 0]] },
-			{ cat: "vente", label: "Système de vente", q: "Quel est ton taux de transformation approximatif (devis → client) ?",
-				options: [["Plus de 50%", 3], ["25 à 50%", 2], ["10 à 25%", 1], ["Moins de 10% ou je ne sais pas", 0]] },
-			// IA
-			{ cat: "ia", label: "IA & Automatisation", q: "Utilises-tu déjà des outils d'IA dans ton activité ?",
-				options: [["Oui, intégrés au quotidien", 3], ["Oui, ponctuellement", 2], ["J'ai testé une fois", 1], ["Jamais", 0]] },
-			{ cat: "ia", label: "IA & Automatisation", q: "Serais-tu prêt à déléguer une partie de ta relation client à un système automatisé ?",
-				options: [["Oui, totalement", 3], ["Oui, en partie", 2], ["Difficile à envisager", 1], ["Non", 0]] },
-			{ cat: "ia", label: "IA & Automatisation", q: "As-tu déjà essayé d'automatiser une tâche et abandonné faute de temps ou de compétence ?",
-				options: [["Non, j'ai réussi seul", 3], ["Non, je n'ai jamais essayé", 2], ["Oui, une fois", 1], ["Oui, plusieurs fois", 0]] },
-			{ cat: "ia", label: "IA & Automatisation", q: "Si tu gagnais 5h par semaine grâce à l'automatisation, qu'en ferais-tu ?",
-				options: [["Développer mon activité", 3], ["Prospecter davantage", 2], ["Me reposer", 1], ["Je ne sais pas", 0]] },
+			{ cat: "organisation", label: "Devis", q: "Combien de devis faites-vous par semaine ?",
+				options: [["0 ou 1", 0], ["2 à 4", 1], ["5 à 9", 2], ["10 ou plus", 3]] },
+			{ cat: "organisation", label: "Devis", q: "Quand rédigez-vous vos devis, en général ?",
+				options: [["Sur place, dans la foulée", 0], ["Le jour même, au bureau", 1], ["Le soir ou le week-end", 2], ["Quand je peux, parfois plusieurs jours après", 3]] },
+			{ cat: "organisation", label: "Devis", q: "Combien de temps vous prend un devis, de la prise de notes à l'envoi ?",
+				options: [["Moins de 10 minutes", 0], ["10 à 30 minutes", 1], ["30 minutes à 1 heure", 2], ["Plus d'une heure", 3]] },
+			{ cat: "organisation", label: "Devis", q: "Vous arrive-t-il de perdre un chantier parce que le devis est parti trop tard ?",
+				options: [["Jamais", 0], ["Rarement", 1], ["Parfois", 2], ["Souvent", 3]] },
+			{ cat: "vente", label: "Être trouvé", q: "Avez-vous une fiche Google (celle qui s'affiche sur Google Maps) ?",
+				options: [["Oui, complète, avec photos et horaires", 0], ["Oui, mais peu entretenue", 1], ["Je ne sais pas", 2], ["Non", 3]] },
+			{ cat: "vente", label: "Être trouvé", q: "Combien d'avis Google avez-vous ?",
+				options: [["Plus de 50", 0], ["20 à 50", 1], ["5 à 19", 2], ["Moins de 5, ou aucun", 3]] },
+			{ cat: "vente", label: "Être trouvé", q: "Demandez-vous un avis à vos clients après un chantier ?",
+				options: [["Systématiquement", 0], ["Souvent", 1], ["Rarement", 2], ["Jamais", 3]] },
+			{ cat: "vente", label: "Être trouvé", q: "D'où viennent la plupart de vos nouveaux clients ?",
+				options: [["De Google et d'Internet", 0], ["Moitié bouche-à-oreille, moitié Internet", 1], ["Surtout du bouche-à-oreille", 2], ["Je ne sais pas, ça dépend des mois", 3]] },
+			{ cat: "ia", label: "Mails et appels", q: "Combien de temps passez-vous chaque semaine sur vos mails et votre administratif ?",
+				options: [["Moins d'une heure", 0], ["1 à 3 heures", 1], ["3 à 6 heures", 2], ["Plus de 6 heures", 3]] },
+			{ cat: "ia", label: "Mails et appels", q: "Quand vous êtes sur un chantier, que deviennent les appels et les messages ?",
+				options: [["Quelqu'un répond à ma place", 0], ["Je rappelle dans l'heure", 1], ["Je rappelle le soir", 2], ["Certains passent à la trappe", 3]] },
+			{ cat: "ia", label: "Mails et appels", q: "Relancez-vous les devis restés sans réponse ?",
+				options: [["Oui, systématiquement", 0], ["Parfois", 1], ["Rarement", 2], ["Jamais", 3]] },
+			{ cat: "ia", label: "Mails et appels", q: "Où en sont vos factures et vos relances de paiement ?",
+				options: [["Envoyées et relancées automatiquement", 0], ["Je les fais au fil de l'eau", 1], ["En retard, souvent en fin de mois", 2], ["J'ai déjà oublié de me faire payer", 3]] },
 		];
 
-		// ---- PHRASE PERSONNALISÉE selon la réponse à Q12 (index 11) ----
-		// Clé = libellé de l'option choisie pour "Si tu gagnais 5h par semaine…".
-		const Q12_INSIGHT = {
-			"Développer mon activité":
-				"Tu nous as dit vouloir investir ce temps dans le développement de ton activité — c'est exactement ce que libère une meilleure organisation.",
-			"Prospecter davantage":
-				"Tu nous as dit vouloir prospecter davantage avec ce temps gagné — la bonne nouvelle, c'est qu'un système bien structuré prospecte une partie du travail à ta place.",
-			"Me reposer":
-				"Tu nous as dit vouloir te reposer avec ce temps gagné — la première étape, c'est justement d'arrêter de tout porter seul.",
-			"Je ne sais pas":
-				"Tu n'as pas encore de réponse toute faite à cette question — c'est normal, et c'est souvent le signe qu'il est temps de clarifier où va vraiment ton temps.",
+		// ---- RECOMMANDATION ----
+		const THEMES = {
+			organisation: { nom: "Devis et paperasse", offre: "devis-du-camion",
+				pourquoi: "Vos devis vous coûtent des soirées, et parfois des chantiers. Vous dictez en sortant du chantier, le devis arrive prêt à relire, aux prix de votre grille." },
+			vente: { nom: "Être trouvé sur Google", offre: "on-vous-trouve",
+				pourquoi: "Les clients qui cherchent un artisan près de chez eux choisissent sur Google Maps, d'après les avis. Votre fiche et vos avis sont le premier chantier." },
+			ia: { nom: "Mails, appels et relances", offre: "bureau",
+				pourquoi: "Des demandes se perdent pendant que vous êtes sur le chantier. Vos mails triés, une réponse proposée pour chaque demande de devis, une alerte pour les urgences." },
 		};
+		const SEUIL_THEME = 6; // sur 12 : à partir de là, le thème vaut la peine (aucun thème au seuil = rien à automatiser)
 
-		// ---- SEGMENTS DE RÉSULTAT (score total sur 36) ----
-		const RESULT_CONFIG = [
-			{ max: 14, profil: "Débutant organisationnel",
-				desc: "Tes bases méritent d'être posées avant d'aller plus loin : organisation et suivi client sont la priorité.",
-				ctaLabel: "Découvrir la formation vente", ctaUrl: "/#seance-unique" },
-			{ max: 25, profil: "Vente à structurer",
-				desc: "Tes fondations existent, mais ton système de vente a besoin d'être structuré pour convertir davantage.",
-				ctaLabel: "Réserver une séance découverte", ctaUrl: "/#decouverte" },
-			{ max: 36, profil: "Prêt pour l'automatisation",
-				desc: "Ton organisation et ta vente sont solides : tu es prêt à déléguer à l'IA pour gagner du temps.",
-					ctaLabel: "Demander un diagnostic IA", ctaUrl: "/#diagnostic-ia" },
-		];
+		const offre = (slug) => OFFERS.find((o) => o.slug === slug);
+		const prix = (o) => `${o.setup} € de mise en place, puis ${o.monthly} € par mois`;
 
-		// ---- STATE ----
+		// ---- ÉTAT ----
 		let current = -1; // -1 = intro
 		const answers = new Array(QUESTIONS.length).fill(null);
 		let email = "";
 		let prenom = "";
 
 		const root = document.getElementById("audit-quiz-root");
+		const echapper = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 		function render() {
 			if (current === -1) return renderIntro();
@@ -285,9 +282,9 @@ const description =
 		function renderIntro() {
 			root.innerHTML = `
 				<div class="aq-card aq-intro">
-					<h2>Où en es-tu vraiment dans ton activité ?</h2>
-					<p>12 questions, 3 minutes. À la fin, tu reçois ton profil et une recommandation personnalisée sur organisation, vente et IA.</p>
-					<button class="aq-btn aq-btn-primary" id="aq-start">Commencer le quiz</button>
+					<h2>Où perdez-vous du temps chaque semaine ?</h2>
+					<p>12 questions, 3 minutes : vos devis, votre visibilité sur Google, vos mails et vos appels. À la fin, vous voyez ce qui vaut la peine d'être automatisé chez vous, et ce qui ne le vaut pas.</p>
+					<button class="aq-btn aq-btn-primary" id="aq-start">Commencer</button>
 				</div>`;
 			document.getElementById("aq-start").onclick = () => { current = 0; render(); };
 		}
@@ -326,9 +323,9 @@ const description =
 			root.innerHTML = `
 				<div class="aq-card">
 					<h2>Dernière étape</h2>
-					<p>Où envoyer ton profil et ta recommandation personnalisée ?</p>
+					<p>Où vous envoyer le résultat ? Je vous écris moi-même, une fois, pas de newsletter.</p>
 					<input class="aq-email-field" id="aq-prenom" type="text" placeholder="Prénom" autocomplete="given-name" />
-					<input class="aq-email-field" id="aq-email" type="email" placeholder="Ton email" autocomplete="email" />
+					<input class="aq-email-field" id="aq-email" type="email" placeholder="Votre e-mail" autocomplete="email" />
 					<div id="aq-error"></div>
 					<div class="aq-nav">
 						<button class="aq-btn aq-btn-ghost" id="aq-back">← Retour</button>
@@ -343,7 +340,7 @@ const description =
 				email = document.getElementById("aq-email").value.trim();
 				const errorBox = document.getElementById("aq-error");
 				if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-					errorBox.innerHTML = '<p class="aq-error">Merci de renseigner un email valide.</p>';
+					errorBox.innerHTML = '<p class="aq-error">Merci d\'indiquer un e-mail valide.</p>';
 					return;
 				}
 				const btn = document.getElementById("aq-submit");
@@ -359,8 +356,19 @@ const description =
 			const scores = { organisation: 0, vente: 0, ia: 0 };
 			QUESTIONS.forEach((q, i) => { scores[q.cat] += answers[i] || 0; });
 			const total = scores.organisation + scores.vente + scores.ia;
-			const profil = RESULT_CONFIG.find((r) => total <= r.max) || RESULT_CONFIG[RESULT_CONFIG.length - 1];
-			return { scores, total, profil };
+			// Thèmes qui valent la peine, du plus fort au plus faible (à égalité : devis, Google, mails).
+			const forts = ["organisation", "vente", "ia"]
+				.filter((c) => scores[c] >= SEUIL_THEME)
+				.sort((a, b) => scores[b] - scores[a]);
+			let profil;
+			if (forts.length === 0) {
+				profil = "Déjà bien organisé";
+			} else if (forts.length === 3) {
+				profil = "Les trois formules";
+			} else {
+				profil = THEMES[forts[0]].nom;
+			}
+			return { scores, total, forts, profil };
 		}
 
 		let leadNonEnregistre = false;
@@ -374,13 +382,17 @@ const description =
 				score_vente: scores.vente,
 				score_ia: scores.ia,
 				score_total: total,
-				profil: profil.profil,
-				reponses: QUESTIONS.map((q, i) => ({ question: q.q, categorie: q.cat, score: answers[i] })),
+				profil: `Artisan : ${profil}`,
+				reponses: QUESTIONS.map((q, i) => ({
+					question: q.q,
+					categorie: q.cat,
+					score: answers[i],
+					reponse: (q.options.find((o) => o[1] === answers[i]) || [""])[0],
+				})),
 			};
 			// Le résultat s'affiche toujours au visiteur. Un échec d'enregistrement ne
-			// doit plus passer inaperçu : on vérifie la réponse et, en cas d'échec, le
-			// résultat invite à écrire directement. Pas de nouvel envoi automatique :
-			// la fonction n'est pas idempotente, un second envoi pourrait dupliquer le lead.
+			// doit pas passer inaperçu : en cas d'échec, le résultat invite à écrire.
+			// Pas de nouvel envoi automatique : la fonction n'est pas idempotente.
 			try {
 				const res = await fetch(AUDIT_ENDPOINT, {
 					method: "POST",
@@ -398,26 +410,45 @@ const description =
 		}
 
 		function renderResult() {
-			const { scores, profil } = computeScores();
-			const bar = (label, val) => `
-				<div class="aq-score-bar-label"><span>${label}</span><span>${val}/12</span></div>
-				<div class="aq-score-track"><div class="aq-score-fill" style="width:${(val / 12) * 100}%"></div></div>`;
+			const { scores, forts } = computeScores();
+			const bar = (cat) => `
+				<div class="aq-score-bar-label"><span>${THEMES[cat].nom}</span><span>${scores[cat]}/12</span></div>
+				<div class="aq-score-track"><div class="aq-score-fill" style="width:${(scores[cat] / 12) * 100}%"></div></div>`;
+			const bonjour = prenom ? `${echapper(prenom)}, ` : "";
 
-			// Phrase personnalisée d'après la réponse à Q12 (index 11).
-			const q12 = QUESTIONS[11].options.find((o) => o[1] === answers[11]);
-			const insight = q12 ? Q12_INSIGHT[q12[0]] : "";
-			const insightBlock = insight ? `<p class="aq-insight">${insight}</p>` : "";
+			let titre, texte, cta;
+			if (forts.length === 0) {
+				titre = "Vous êtes déjà bien organisé";
+				texte = `${bonjour}vous perdez peu de temps sur les devis, Google et les mails. Une automatisation ne vous ferait pas gagner grand-chose, et je préfère vous le dire. Si vous voulez signer plus de chantiers, c'est plutôt la vente qu'il faut travailler.`;
+				cta = `<a class="aq-cta" href="/#formation-vente">Voir la formation vente</a>`;
+			} else if (forts.length === 3) {
+				const p = OFFERS.reduce((t, o) => ({ setup: t.setup + o.setup, monthly: t.monthly + o.monthly }), { setup: 0, monthly: 0 });
+				titre = "Les trois formules vous feraient gagner du temps";
+				texte = `${bonjour}vos devis, votre visibilité et vos mails vous coûtent tous les trois du temps. Prises séparément, les trois formules reviennent à ${p.setup} € de mise en place, puis ${p.monthly} € par mois. On peut commencer par une seule : celle des devis, en général.`;
+				cta = `<a class="aq-cta" href="/#artisans">Voir les trois formules</a>`;
+			} else {
+				const t = THEMES[forts[0]];
+				const o = offre(t.offre);
+				titre = `Commencez par « ${o.title} »`;
+				texte = `${bonjour}${t.pourquoi} (${prix(o)}.)`;
+				if (forts[1]) {
+					const o2 = offre(THEMES[forts[1]].offre);
+					texte += ` Ensuite, « ${o2.title} » vaudrait aussi la peine.`;
+				}
+				cta = `<a class="aq-cta" href="/#${o.slug}">Voir « ${o.title} »</a>`;
+			}
 
 			root.innerHTML = `
 				<div class="aq-card aq-result">
-					<h2>Ton profil : ${profil.profil}</h2>
-					<p>${profil.desc}</p>
-					${bar("Organisation", scores.organisation)}
-					${bar("Système de vente", scores.vente)}
-					${bar("IA & Automatisation", scores.ia)}
-					${insightBlock}
-					<a class="aq-cta" href="${profil.ctaUrl}">${profil.ctaLabel}</a>
-					${leadNonEnregistre ? `<p class="aq-error">Ton résultat n'a pas pu m'être transmis. Pour que je te recontacte, écris-moi à <a href="mailto:contact@senria.app">contact@senria.app</a>.</p>` : ""}
+					<h2>${titre}</h2>
+					<p>${texte}</p>
+					<p class="aq-insight">Temps à gagner par thème (plus la barre est longue, plus il y en a) :</p>
+					${bar("organisation")}
+					${bar("vente")}
+					${bar("ia")}
+					${cta}
+					<p>Vous voulez la voir en vrai ? Écrivez-moi à <a href="mailto:contact@senria.app">contact@senria.app</a> : je vous montre une démonstration sur un de vos devis.</p>
+					${leadNonEnregistre ? `<p class="aq-error">Votre résultat n'a pas pu m'être transmis. Pour que je vous recontacte, écrivez-moi à <a href="mailto:contact@senria.app">contact@senria.app</a>.</p>` : ""}
 				</div>`;
 		}
 

@@ -99,24 +99,27 @@ Deno.serve(async (req) => {
         `(orga ${scoreOrganisation} / vente ${scoreVente} / IA ${scoreIa})`;
 
       // Dédup par email + activité, comme la fonction formation-lead.
-      const { data: existing } = await db
+      const { data: existing, error: readErr } = await db
         .from("customers")
         .select("id, notes")
         .eq("activity_id", FORMATION_ACTIVITY_ID)
         .ilike("email", email)
         .maybeSingle();
+      // Sans cette lecture, on créerait une fiche en double : on s'arrête là.
+      if (readErr) throw new Error(`customer_read_failed: ${readErr.message}`);
 
       let customerId: string | null = null;
 
       if (existing) {
         customerId = existing.id;
-        await db
+        const { error: notesErr } = await db
           .from("customers")
           .update({
             notes: `${existing.notes ?? ""}\n${noteLine}`.trim(),
             updated_at: new Date().toISOString(),
           })
           .eq("id", customerId);
+        if (notesErr) throw new Error(`customer_notes_failed: ${notesErr.message}`);
       } else {
         const { data: created, error: crmErr } = await db
           .from("customers")
@@ -139,10 +142,11 @@ Deno.serve(async (req) => {
       }
 
       if (customerId) {
-        await db
+        const { error: linkErr } = await db
           .from("audit_leads")
           .update({ customer_id: customerId })
           .eq("id", lead.id);
+        if (linkErr) throw new Error(`lead_link_failed: ${linkErr.message}`);
       }
       console.log("CRM upsert ok:", lead.id, "→ customer", customerId);
     } catch (e) {

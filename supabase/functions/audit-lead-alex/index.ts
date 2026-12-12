@@ -158,11 +158,11 @@ Deno.serve(async (req) => {
       const chatId = Deno.env.get("TELEGRAM_CHAT_ID") ?? DEFAULT_CHAT_ID;
       if (token) {
         const text = [
-          "🎯 *Nouveau lead — Quiz Audit*",
+          "🎯 Nouveau lead — Quiz Audit",
           "",
           `👤 ${prenom || "—"}`,
           `✉️ ${email}`,
-          `📊 Profil : *${profil}*`,
+          `📊 Profil : ${profil}`,
           "",
           `• Organisation : ${scoreOrganisation}/12`,
           `• Système de vente : ${scoreVente}/12`,
@@ -170,10 +170,15 @@ Deno.serve(async (req) => {
           `• Total : ${scoreTotal}/36`,
         ].join("\n");
 
+        // Délai court : une notification lente ne doit pas faire expirer la
+        // fonction après l'enregistrement du lead (la page réessaierait).
         const tg = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
           method: "POST",
+          signal: AbortSignal.timeout(5000),
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ chat_id: chatId, text, parse_mode: "Markdown" }),
+          // Texte brut : en Markdown, un « _ » dans l'email (jean_dupont@…) ou un « * »
+          // dans le prénom faisait refuser le message par Telegram.
+          body: JSON.stringify({ chat_id: chatId, text }),
         });
         if (tg.ok) {
           console.log("telegram sendMessage ok:", lead.id);

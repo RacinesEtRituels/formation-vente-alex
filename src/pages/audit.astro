@@ -363,6 +363,8 @@ const description =
 			return { scores, total, profil };
 		}
 
+		let leadNonEnregistre = false;
+
 		async function submitLead() {
 			const { scores, total, profil } = computeScores();
 			const payload = {
@@ -375,15 +377,23 @@ const description =
 				profil: profil.profil,
 				reponses: QUESTIONS.map((q, i) => ({ question: q.q, categorie: q.cat, score: answers[i] })),
 			};
+			// Le résultat s'affiche toujours au visiteur. Un échec d'enregistrement ne
+			// doit plus passer inaperçu : on vérifie la réponse et, en cas d'échec, le
+			// résultat invite à écrire directement. Pas de nouvel envoi automatique :
+			// la fonction n'est pas idempotente, un second envoi pourrait dupliquer le lead.
 			try {
-				await fetch(AUDIT_ENDPOINT, {
+				const res = await fetch(AUDIT_ENDPOINT, {
 					method: "POST",
 					headers: { "Content-Type": "application/json" },
 					body: JSON.stringify(payload),
 				});
+				if (!res.ok) {
+					leadNonEnregistre = true;
+					console.error("Enregistrement du lead refusé :", res.status);
+				}
 			} catch (e) {
-				// On affiche quand même le résultat au visiteur.
-				console.error("Envoi du lead impossible:", e);
+				leadNonEnregistre = true;
+				console.error("Envoi du lead impossible :", e);
 			}
 		}
 
@@ -407,6 +417,7 @@ const description =
 					${bar("IA & Automatisation", scores.ia)}
 					${insightBlock}
 					<a class="aq-cta" href="${profil.ctaUrl}">${profil.ctaLabel}</a>
+					${leadNonEnregistre ? `<p class="aq-error">Ton résultat n'a pas pu m'être transmis. Pour que je te recontacte, écris-moi à <a href="mailto:alexandre.boehler@gmail.com">alexandre.boehler@gmail.com</a>.</p>` : ""}
 				</div>`;
 		}
 

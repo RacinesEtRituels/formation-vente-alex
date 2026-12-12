@@ -71,6 +71,7 @@ const coachingVideoUrl = "https://app.heygen.com/embeds/e6545eead0ac4fb5ab50920c
 						</p>
 						<a class="button" href="#diagnostic-ia">Demander un diagnostic IA</a>
 						<p class="hero-detail">Diagnostic d’une heure · Installation sur devis</p>
+						<p class="hero-quiz">Pas sûr de ce qui vaut le coup d’être automatisé ? <a class="text-link" href="/audit">Faites le point en 3 minutes avec le questionnaire</a></p>
 					</div>
 				</div>
 			</section>
@@ -367,6 +368,39 @@ const coachingVideoUrl = "https://app.heygen.com/embeds/e6545eead0ac4fb5ab50920c
 				if (ref) url.searchParams.set("client_reference_id", `${slug}__${ref}`);
 				window.location.href = url.toString();
 			});
+		</script>
+		<a href="/audit" class="floating-audit-cta" id="floating-audit-cta" aria-hidden="true" tabindex="-1">Le questionnaire · 3 min</a>
+		<script is:inline>
+			// Bouton flottant vers /audit : visible après le premier écran,
+			// masqué quand le formulaire de réservation ou le pied de page est à l'écran.
+			(function () {
+				const cta = document.getElementById("floating-audit-cta");
+				if (!cta) return;
+				const zones = Array.from(document.querySelectorAll("#register, .site-footer"));
+				const visibles = new Set();
+				let pastFold = false;
+				const apply = () => {
+					const show = pastFold && visibles.size === 0;
+					cta.classList.toggle("is-visible", show);
+					cta.setAttribute("aria-hidden", show ? "false" : "true");
+					if (show) cta.removeAttribute("tabindex");
+					else cta.setAttribute("tabindex", "-1");
+				};
+				const onScroll = () => {
+					pastFold = window.scrollY > window.innerHeight * 0.8;
+					apply();
+				};
+				window.addEventListener("scroll", onScroll, { passive: true });
+				window.addEventListener("resize", onScroll, { passive: true });
+				if ("IntersectionObserver" in window) {
+					const io = new IntersectionObserver((entries) => {
+						for (const e of entries) e.isIntersecting ? visibles.add(e.target) : visibles.delete(e.target);
+						apply();
+					});
+					zones.forEach((z) => io.observe(z));
+				}
+				onScroll();
+			})();
 		</script>
 	</body>
 </html>

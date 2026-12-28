@@ -1,3 +1,4 @@
+// Liste de secours : la liste à jour est dans Pilotage360 (voir offres.ts).
 export const coachingOffers = [
 	{
 		slug: "decouverte",

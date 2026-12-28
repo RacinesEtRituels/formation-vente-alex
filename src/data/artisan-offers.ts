@@ -1,3 +1,4 @@
+// Liste de secours : la liste à jour est dans Pilotage360 (voir offres.ts).
 export const artisanOffers = [
 	{
 		slug: "devis-du-camion",
@@ -24,3 +25,5 @@ export const artisanOffers = [
 		monthly: 29,
 	},
 ];
+
+export const packArtisan = { slug: "pack-artisan", setup: 1190, monthly: 89 };

@@ -1,7 +1,11 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import { coachingOffers } from "../data/coaching-offers";
 import { seller } from "../data/seller.mjs";
+import { chargerOffres, montant } from "../data/offres";
+
+export const prerender = false;
+
+const { coachingOffers } = await chargerOffres(Astro.response);
 const emailLink = `mailto:${seller.email}`;
 ---
 
@@ -27,7 +31,7 @@ const emailLink = `mailto:${seller.email}`;
 	<h2>Article 2 — Coaching commercial</h2>
 	<p>Les séances se déroulent en visio ou, sur demande, en présentiel à Mornant (69440).</p>
 	<ul>
-		{coachingOffers.map((offer) => <li>{offer.title} · {offer.duration} · {offer.price} €</li>)}
+		{coachingOffers.map((offer) => <li>{offer.title} · {offer.duration} · {montant(offer.price)} €</li>)}
 	</ul>
 	<p>
 		Les prix sont exprimés en euros. {seller.vatNotice}.

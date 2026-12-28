@@ -1,8 +1,12 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import { artisanOffers } from "../data/artisan-offers";
+import { chargerOffres } from "../data/offres";
 
-// Formules et prix passés au script du quiz (une seule source : src/data/artisan-offers.ts).
+export const prerender = false;
+
+const { artisanOffers } = await chargerOffres(Astro.response);
+
+// Formules et prix passés au script du quiz (une seule source : src/data/offres.ts).
 const OFFERS = artisanOffers.map(({ slug, title, setup, monthly }) => ({ slug, title, setup, monthly }));
 
 // URL publique du projet Supabase (non secrète). Fallback si la variable
@@ -261,7 +265,8 @@ const description =
 		const SEUIL_THEME = 6; // sur 12 : à partir de là, le thème vaut la peine (aucun thème au seuil = rien à automatiser)
 
 		const offre = (slug) => OFFERS.find((o) => o.slug === slug);
-		const prix = (o) => `${o.setup} € de mise en place, puis ${o.monthly} € par mois`;
+		const montant = (n) => n.toLocaleString("fr-FR", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 });
+		const prix = (o) => `${montant(o.setup)} € de mise en place, puis ${montant(o.monthly)} € par mois`;
 
 		// ---- ÉTAT ----
 		let current = -1; // -1 = intro
@@ -424,18 +429,18 @@ const description =
 			} else if (forts.length === 3) {
 				const p = OFFERS.reduce((t, o) => ({ setup: t.setup + o.setup, monthly: t.monthly + o.monthly }), { setup: 0, monthly: 0 });
 				titre = "Les trois formules vous feraient gagner du temps";
-				texte = `${bonjour}vos devis, votre visibilité et vos mails vous coûtent tous les trois du temps. Prises séparément, les trois formules reviennent à ${p.setup} € de mise en place, puis ${p.monthly} € par mois. On peut commencer par une seule : celle des devis, en général.`;
+				texte = `${bonjour}vos devis, votre visibilité et vos mails vous coûtent tous les trois du temps. Prises séparément, les trois formules reviennent à ${prix(p)}. On peut commencer par une seule : celle des devis, en général.`;
 				cta = `<a class="aq-cta" href="/#artisans">Voir les trois formules</a>`;
 			} else {
 				const t = THEMES[forts[0]];
 				const o = offre(t.offre);
-				titre = `Commencez par « ${o.title} »`;
+				titre = `Commencez par « ${echapper(o.title)} »`;
 				texte = `${bonjour}${t.pourquoi} (${prix(o)}.)`;
 				if (forts[1]) {
 					const o2 = offre(THEMES[forts[1]].offre);
-					texte += ` Ensuite, « ${o2.title} » vaudrait aussi la peine.`;
+					texte += ` Ensuite, « ${echapper(o2.title)} » vaudrait aussi la peine.`;
 				}
-				cta = `<a class="aq-cta" href="/#${o.slug}">Voir « ${o.title} »</a>`;
+				cta = `<a class="aq-cta" href="/#${o.slug}">Voir « ${echapper(o.title)} »</a>`;
 			}
 
 			root.innerHTML = `

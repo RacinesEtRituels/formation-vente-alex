@@ -249,7 +249,10 @@ function fusionner(anciens, nouveaux) {
     const garde = { ...n, email: n.email || a.email, telephone: n.telephone || a.telephone, fini: n.fini || a.fini, relances: a.relances };
     if (n.echeanceSupposee && a.echeance && !a.echeanceSupposee) { garde.echeance = a.echeance; garde.echeanceSupposee = a.echeanceSupposee; }
     if (n.proInconnu) { garde.pro = a.pro; garde.proInconnu = a.proInconnu; }
-    if (n.resteInconnu !== false && !n.fini && a.reste != null && n.montant === a.montant) { garde.reste = a.reste; garde.partiel = false; }
+    if (n.resteInconnu !== false && !n.fini && n.montant === a.montant) {
+      if (a.reste != null) { garde.reste = a.reste; garde.partiel = false; }
+      else if (a.partiel) garde.partiel = true; // l’avertissement reste tant que le reste n’est pas connu
+    }
     parCle.set(cle(n), garde);
   }
   return [...parCle.values()];
@@ -303,7 +306,7 @@ function lireEtat(texte) {
   const dossiers = e.dossiers.map((d) => {
     if (!d || !['devis', 'facture'].includes(d.type) || !Array.isArray(d.relances)) refuser();
     return { ...d, client: chaine(d.client), numero: chaine(d.numero), email: chaine(d.email), telephone: chaine(d.telephone),
-      montant: somme(d.montant), reste: d.reste == null ? null : somme(d.reste), partiel: d.partiel === true, pro: d.pro === true,
+      montant: somme(d.montant), reste: d.type === 'facture' && d.reste != null && somme(d.reste) < d.montant ? d.reste : null, partiel: d.partiel === true, pro: d.pro === true,
       date: jour(d.date), echeance: d.type === 'facture' ? jour(d.echeance) : null,
       fini: d.fini ? String(d.fini) : null, relances: d.relances.map(jour).sort() };
   });
@@ -351,8 +354,8 @@ function exemple(aujourdhui) {
     try { stocke = localStorage.getItem(STOCK); }
     catch { return dire('Cet appareil refuse l’enregistrement (navigation privée ?). Téléchargez une sauvegarde avant de fermer.'); }
     vu = stocke;
-    if (!stocke) { etat = { reglages: { ...REGLAGES }, dossiers: [] }; bloque = false; return; }
-    try { etat = lireEtat(stocke); bloque = false; }
+    if (!stocke) { etat = { reglages: { ...REGLAGES }, dossiers: [] }; bloque = false; return true; }
+    try { etat = lireEtat(stocke); bloque = false; return true; }
     catch {
       // Ne pas écraser des données illisibles : on les garde sous une autre clé.
       try { localStorage.setItem(STOCK + '-illisible', stocke); dire('Les données enregistrées sont illisibles ; une copie a été conservée. Restaurez une sauvegarde.'); }
@@ -362,8 +365,8 @@ function exemple(aujourdhui) {
   // Avant toute modification : si un autre onglet a écrit, on recharge au lieu d’écraser.
   function aJour() {
     if (stockage() === vu) return true;
-    charger(); afficher();
-    dire('Les données ont changé dans un autre onglet. La liste est rechargée : refaites votre action.');
+    const relu = charger(); afficher();
+    if (relu) dire('Les données ont changé dans un autre onglet. La liste est rechargée : refaites votre action.'); // sinon, garder l’alerte
     return false;
   }
   function enregistrer() {
@@ -509,11 +512,12 @@ function exemple(aujourdhui) {
   });
   $('exemple').onclick = () => {
     if (!aJour()) return;
-    if (etat.dossiers.length && !confirm('Remplacer les dossiers actuels par l’exemple ?')) return;
+    if ((etat.dossiers.length || bloque) && !confirm(bloque ? 'Des données illisibles sont encore sur cet appareil. Les remplacer par l’exemple ? C’est définitif.' : 'Remplacer les dossiers actuels par l’exemple ?')) return;
     etat = { reglages: { ...etat.reglages, entreprise: etat.reglages.entreprise || 'Menuiserie Exemple', signature: etat.reglages.signature || 'Paul' }, dossiers: exemple(maintenant()) };
     bloque = false; retouches.clear(); dire('Exemple chargé : clients fictifs.'); enregistrer();
   };
   $('vider').onclick = () => {
+    if (!aJour()) return;
     if (!confirm('Effacer tous les dossiers et réglages de cet appareil ? Sans sauvegarde, c’est définitif.')) return;
     etat = { reglages: { ...REGLAGES }, dossiers: [] }; bloque = false; retouches.clear(); dire('Tout est effacé.'); enregistrer();
   };

@@ -1,6 +1,14 @@
 // Liste de secours : la liste à jour est dans Pilotage360 (voir offres.ts).
 export const artisanOffers = [
 	{
+		slug: "relances",
+		title: "Relances devis et factures",
+		description:
+			"La liste des devis sans réponse et des factures impayées, avec un message de relance prêt à relire. C’est vous qui décidez de l’envoyer.",
+		setup: 290,
+		monthly: 29,
+	},
+	{
 		slug: "devis-du-camion",
 		title: "Devis du camion",
 		description:
@@ -9,21 +17,19 @@ export const artisanOffers = [
 		monthly: 49,
 	},
 	{
-		slug: "on-vous-trouve",
-		title: "On vous trouve",
+		slug: "avis-google",
+		title: "Avis et fiche Google",
 		description:
-			"Fiche Google complète, QR code et SMS pour demander des avis, site d’une page avec bouton d’appel, alerte et réponse proposée à chaque nouvel avis.",
-		setup: 490,
-		monthly: 29,
-	},
-	{
-		slug: "bureau",
-		title: "Bureau",
-		description:
-			"Vos e-mails triés (demande de devis, client, fournisseur, publicité), un brouillon de réponse pour chaque demande de devis, une alerte pour les urgences.",
+			"Fiche Google complète, QR code et SMS pour demander des avis, réponse proposée à chaque nouvel avis et relevé mensuel de vos appels, clics et itinéraires.",
 		setup: 290,
 		monthly: 29,
 	},
+	{
+		slug: "facture-electronique",
+		title: "Passage à la facture électronique",
+		description:
+			"Choix d’une plateforme agréée, réglage, facture d’essai et une heure de prise en main. Je vous accompagne : je ne suis ni la plateforme ni votre comptable.",
+		setup: 190,
+		monthly: 0,
+	},
 ];
-
-export const packArtisan = { slug: "pack-artisan", setup: 1190, monthly: 89 };

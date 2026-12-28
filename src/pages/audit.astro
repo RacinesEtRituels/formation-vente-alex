@@ -20,15 +20,15 @@ const AUDIT_ENDPOINT = `${SUPABASE_URL}/functions/v1/audit-lead-alex`;
 
 const title = "Questionnaire artisans — Où perdez-vous du temps ? | Senria Entreprise";
 const description =
-	"12 questions, 3 minutes. Vos devis, votre visibilité sur Google, vos mails et vos appels : voyez ce qui vaut la peine d'être automatisé, et ce qui ne le vaut pas.";
+	"12 questions, 3 minutes. Vos devis, votre visibilité sur Google, vos relances et vos paiements : voyez ce qui vaut la peine d'être automatisé, et ce qui ne le vaut pas.";
 ---
 
 <Layout title={title} description={description} noindex={false}>
 	<div class="audit-intro-head">
 		<h1>Faites le point en 3 minutes</h1>
 		<p>
-			12 questions sur vos devis, votre visibilité sur Google, vos mails
-			et vos appels. À la fin, vous voyez quelle formule vous ferait
+			12 questions sur vos devis, votre visibilité sur Google, vos relances
+			et vos paiements. À la fin, vous voyez quelle formule vous ferait
 			vraiment gagner du temps, ou si aucune ne vaut la peine.
 		</p>
 	</div>
@@ -224,8 +224,8 @@ const description =
 		// Les clés organisation / vente / ia sont gardées pour la fonction audit-lead-alex
 		// (colonnes score_organisation, score_vente, score_ia, 0 à 12 chacune) :
 		//   organisation = devis et paperasse -> « Devis du camion »
-		//   vente        = être trouvé sur Google -> « On vous trouve »
-		//   ia           = mails, appels et relances -> « Bureau »
+		//   vente        = être trouvé sur Google -> « Avis et fiche Google »
+		//   ia           = relances et paiements -> « Relances devis et factures »
 		// Chaque option d'une question a une note différente (la sélection s'appuie dessus).
 		const QUESTIONS = [
 			{ cat: "organisation", label: "Devis", q: "Combien de devis faites-vous par semaine ?",
@@ -244,13 +244,13 @@ const description =
 				options: [["Systématiquement", 0], ["Souvent", 1], ["Rarement", 2], ["Jamais", 3]] },
 			{ cat: "vente", label: "Être trouvé", q: "D'où viennent la plupart de vos nouveaux clients ?",
 				options: [["De Google et d'Internet", 0], ["Moitié bouche-à-oreille, moitié Internet", 1], ["Surtout du bouche-à-oreille", 2], ["Je ne sais pas, ça dépend des mois", 3]] },
-			{ cat: "ia", label: "Mails et appels", q: "Combien de temps passez-vous chaque semaine sur vos mails et votre administratif ?",
-				options: [["Moins d'une heure", 0], ["1 à 3 heures", 1], ["3 à 6 heures", 2], ["Plus de 6 heures", 3]] },
-			{ cat: "ia", label: "Mails et appels", q: "Quand vous êtes sur un chantier, que deviennent les appels et les messages ?",
-				options: [["Quelqu'un répond à ma place", 0], ["Je rappelle dans l'heure", 1], ["Je rappelle le soir", 2], ["Certains passent à la trappe", 3]] },
-			{ cat: "ia", label: "Mails et appels", q: "Relancez-vous les devis restés sans réponse ?",
+			{ cat: "ia", label: "Relances", q: "Savez-vous quels devis attendent encore une réponse ?",
+				options: [["Oui, j'ai une liste à jour", 0], ["À peu près, de tête", 1], ["Seulement les gros", 2], ["Non", 3]] },
+			{ cat: "ia", label: "Relances", q: "Combien de vos factures sont payées en retard ?",
+				options: [["Presque aucune", 0], ["Une sur dix environ", 1], ["Une sur trois environ", 2], ["La moitié ou plus", 3]] },
+			{ cat: "ia", label: "Relances", q: "Relancez-vous les devis restés sans réponse ?",
 				options: [["Oui, systématiquement", 0], ["Parfois", 1], ["Rarement", 2], ["Jamais", 3]] },
-			{ cat: "ia", label: "Mails et appels", q: "Où en sont vos factures et vos relances de paiement ?",
+			{ cat: "ia", label: "Relances", q: "Où en sont vos factures et vos relances de paiement ?",
 				options: [["Envoyées et relancées automatiquement", 0], ["Je les fais au fil de l'eau", 1], ["En retard, souvent en fin de mois", 2], ["J'ai déjà oublié de me faire payer", 3]] },
 		];
 
@@ -258,10 +258,10 @@ const description =
 		const THEMES = {
 			organisation: { nom: "Devis et paperasse", offre: "devis-du-camion",
 				pourquoi: "Vos devis vous coûtent des soirées, et parfois des chantiers. Vous dictez en sortant du chantier, le devis arrive prêt à relire, aux prix de votre grille." },
-			vente: { nom: "Être trouvé sur Google", offre: "on-vous-trouve",
+			vente: { nom: "Être trouvé sur Google", offre: "avis-google",
 				pourquoi: "Les clients qui cherchent un artisan près de chez eux choisissent sur Google Maps, d'après les avis. Votre fiche et vos avis sont le premier chantier." },
-			ia: { nom: "Mails, appels et relances", offre: "bureau",
-				pourquoi: "Des demandes se perdent pendant que vous êtes sur le chantier. Vos mails triés, une réponse proposée pour chaque demande de devis, une alerte pour les urgences." },
+			ia: { nom: "Relances et paiements", offre: "relances",
+				pourquoi: "Un devis jamais relancé ou une facture oubliée, c'est de l'argent qui reste dehors. La liste est tenue et le message de relance est prêt : vous le relisez et vous décidez." },
 		};
 		const SEUIL_THEME = 6; // sur 12 : à partir de là, le thème vaut la peine (aucun thème au seuil = rien à automatiser)
 
@@ -290,7 +290,7 @@ const description =
 			root.innerHTML = `
 				<div class="aq-card aq-intro">
 					<h2>Où perdez-vous du temps chaque semaine ?</h2>
-					<p>12 questions, 3 minutes : vos devis, votre visibilité sur Google, vos mails et vos appels. À la fin, vous voyez ce qui vaut la peine d'être automatisé chez vous, et ce qui ne le vaut pas.</p>
+					<p>12 questions, 3 minutes : vos devis, votre visibilité sur Google, vos relances et vos paiements. À la fin, vous voyez ce qui vaut la peine d'être automatisé chez vous, et ce qui ne le vaut pas.</p>
 					<button class="aq-btn aq-btn-primary" id="aq-start">Commencer</button>
 				</div>`;
 			document.getElementById("aq-start").onclick = () => { current = 0; render(); };
@@ -363,7 +363,7 @@ const description =
 			const scores = { organisation: 0, vente: 0, ia: 0 };
 			QUESTIONS.forEach((q, i) => { scores[q.cat] += answers[i] || 0; });
 			const total = scores.organisation + scores.vente + scores.ia;
-			// Thèmes qui valent la peine, du plus fort au plus faible (à égalité : devis, Google, mails).
+			// Thèmes qui valent la peine, du plus fort au plus faible (à égalité : devis, Google, relances).
 			const forts = ["organisation", "vente", "ia"]
 				.filter((c) => scores[c] >= SEUIL_THEME)
 				.sort((a, b) => scores[b] - scores[a]);
@@ -426,13 +426,13 @@ const description =
 			let titre, texte, cta;
 			if (forts.length === 0) {
 				titre = "Vous êtes déjà bien organisé";
-				texte = `${bonjour}vous perdez peu de temps sur les devis, Google et les mails. Une automatisation ne vous ferait pas gagner grand-chose, et je préfère vous le dire. Si vous voulez signer plus de chantiers, c'est plutôt la vente qu'il faut travailler.`;
+				texte = `${bonjour}vous perdez peu de temps sur les devis, Google et les relances. Une automatisation ne vous ferait pas gagner grand-chose, et je préfère vous le dire. Si vous voulez signer plus de chantiers, c'est plutôt la vente qu'il faut travailler.`;
 				cta = `<a class="aq-cta" href="/#formation-vente">Voir la formation vente</a>`;
 			} else if (forts.length === 3) {
-				const p = OFFERS.reduce((t, o) => ({ setup: t.setup + o.setup, monthly: t.monthly + o.monthly }), { setup: 0, monthly: 0 });
+				const p = ["organisation", "vente", "ia"].map((c) => offre(THEMES[c].offre)).reduce((t, o) => ({ setup: t.setup + o.setup, monthly: t.monthly + o.monthly }), { setup: 0, monthly: 0 });
 				titre = "Les trois formules vous feraient gagner du temps";
-				texte = `${bonjour}vos devis, votre visibilité et vos mails vous coûtent tous les trois du temps. Prises séparément, les trois formules reviennent à ${prix(p)}. On peut commencer par une seule : celle des devis, en général.`;
-				cta = `<a class="aq-cta" href="/#artisans">Voir les trois formules</a>`;
+				texte = `${bonjour}vos devis, votre visibilité et vos relances vous coûtent tous les trois du temps ou de l'argent. Prises séparément, les trois formules reviennent à ${prix(p)}. On peut commencer par une seule : celle des devis, en général.`;
+				cta = `<a class="aq-cta" href="/#artisans">Voir les formules</a>`;
 			} else {
 				const t = THEMES[forts[0]];
 				const o = offre(t.offre);

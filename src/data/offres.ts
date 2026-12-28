@@ -1,7 +1,7 @@
 // Offres et prix lus dans la table `senria_offres` de Pilotage360 (onglet Senria
 // Entreprise > Catalogue et devis). Les listes de ce dossier ne servent que de secours,
 // si la base ne répond pas.
-import { artisanOffers, packArtisan } from "./artisan-offers";
+import { artisanOffers } from "./artisan-offers";
 import { coachingOffers } from "./coaching-offers";
 
 const SUPABASE_URL =
@@ -22,7 +22,7 @@ interface Ligne {
 	lien_paiement: string | null;
 }
 
-const SECOURS = { artisanOffers, coachingOffers, pack: packArtisan };
+const SECOURS = { artisanOffers, coachingOffers };
 export type Offres = typeof SECOURS;
 
 /** « 1 190 » ou « 49,50 ». */
@@ -36,9 +36,11 @@ export function rangerOffres(lignes: unknown): Offres | null {
 	if (!Array.isArray(lignes)) return null;
 	const parSlug = new Map((lignes as Ligne[]).map((l) => [l?.slug, l]));
 	const artisans = [];
-	for (const { slug } of artisanOffers) {
+	for (const { slug, monthly } of artisanOffers) {
 		const l = parSlug.get(slug);
-		if (!l?.titre || !l.description || !prixValide(l.installation_cents) || !prixValide(l.mensuel_cents)) return null;
+		// Une offre sans abonnement dans la liste de secours doit rester à 0 € par mois.
+		const mensuelValide = monthly === 0 ? l?.mensuel_cents === 0 : prixValide(l?.mensuel_cents);
+		if (!l?.titre || !l.description || !prixValide(l.installation_cents) || !mensuelValide) return null;
 		artisans.push({ slug, title: l.titre, description: l.description, setup: l.installation_cents / 100, monthly: l.mensuel_cents / 100 });
 	}
 	const coaching = [];
@@ -48,13 +50,7 @@ export function rangerOffres(lignes: unknown): Offres | null {
 			|| !l.lien_paiement?.startsWith("https://buy.stripe.com/")) return null;
 		coaching.push({ slug, title: l.titre, duration: l.duree, price: l.installation_cents / 100, description: l.description, stripeUrl: l.lien_paiement });
 	}
-	const p = parSlug.get(packArtisan.slug);
-	if (!p || !prixValide(p.installation_cents) || !prixValide(p.mensuel_cents)) return null;
-	return {
-		artisanOffers: artisans,
-		coachingOffers: coaching,
-		pack: { slug: packArtisan.slug, setup: p.installation_cents / 100, monthly: p.mensuel_cents / 100 },
-	};
+	return { artisanOffers: artisans, coachingOffers: coaching };
 }
 
 /** À appeler en tête de page : fixe aussi la durée de cache chez Vercel. */

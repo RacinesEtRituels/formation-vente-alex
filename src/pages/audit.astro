@@ -393,6 +393,8 @@ const description =
 				reponses: QUESTIONS.map((q, i) => ({
 					question: q.q,
 					categorie: q.cat,
+					// Version du troisième thème, lue par Pilotage360.
+					...(q.cat === "ia" ? { theme: "relances" } : {}),
 					score: answers[i],
 					reponse: (q.options.find((o) => o[1] === answers[i]) || [""])[0],
 				})),
@@ -431,7 +433,7 @@ const description =
 			} else if (forts.length === 3) {
 				const p = ["organisation", "vente", "ia"].map((c) => offre(THEMES[c].offre)).reduce((t, o) => ({ setup: t.setup + o.setup, monthly: t.monthly + o.monthly }), { setup: 0, monthly: 0 });
 				titre = "Les trois formules vous feraient gagner du temps";
-				texte = `${bonjour}vos devis, votre visibilité et vos relances vous coûtent tous les trois du temps ou de l'argent. Prises séparément, les trois formules reviennent à ${prix(p)}. On peut commencer par une seule : celle des devis, en général.`;
+				texte = `${bonjour}vos devis, votre visibilité et vos relances vous coûtent tous les trois du temps ou de l'argent. Ensemble, les trois formules reviennent à ${prix(p)}. On peut commencer par une seule : celle des devis, en général.`;
 				cta = `<a class="aq-cta" href="/#artisans">Voir les formules</a>`;
 			} else {
 				const t = THEMES[forts[0]];

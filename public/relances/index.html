@@ -75,7 +75,7 @@
   </details>
   <details>
     <summary>Importer depuis votre logiciel (fichier CSV)</summary>
-    <p class="doux">Colonnes reconnues : type, client, numéro, montant, date, échéance, statut, e-mail, téléphone, type de client. Obligatoires : client, numéro, montant, date. Réimporter met à jour sans perdre l’historique des relances.</p>
+    <p class="doux">Colonnes reconnues : type, client, numéro, montant, date, échéance, statut, e-mail, téléphone, type de client, reste à payer. Obligatoires : client, numéro, montant, date. Réimporter met à jour sans perdre l’historique des relances.</p>
     <label>Ce fichier contient <select id="typeImport"><option value="">les deux (colonne « type »)</option><option value="devis">des devis</option><option value="facture">des factures</option></select></label>
     <p><input type="file" id="csv" accept=".csv,text/csv"></p>
   </details>
@@ -102,6 +102,7 @@
 const JOUR = 86400000;
 const REGLAGES = { entreprise: '', signature: '', delaisDevis: [3, 10, 21], delaisFacture: [1, 8, 15] };
 const ESPACEMENT = 7; // jamais deux relances du même dossier à moins de 7 jours
+const MAXIMUM = 1e9; // au-delà, c’est une faute de frappe
 
 const jours = (iso) => Math.floor(Date.parse(iso + 'T00:00:00Z') / JOUR);
 const isoDe = (n) => new Date(n * JOUR).toISOString().slice(0, 10);
@@ -111,17 +112,18 @@ function dateIso(texte) {
   let m = t.match(/^(\d{4})-(\d{2})-(\d{2})/);
   let a, mois, j;
   if (m) [, a, mois, j] = m;
-  else if ((m = t.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4}|\d{2})$/))) { [, j, mois, a] = m; if (a.length === 2) a = '20' + a; }
+  else if ((m = t.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4}|\d{2})(?:\s+\d{1,2}[:h]\d{2}(?::\d{2})?)?$/))) { [, j, mois, a] = m; if (a.length === 2) a = '20' + a; }
   else return null;
   const iso = `${a}-${String(mois).padStart(2, '0')}-${String(j).padStart(2, '0')}`;
   const n = jours(iso);
-  return Number.isFinite(n) && isoDe(n) === iso ? iso : null; // refuse le 31/02
+  return a >= 2000 && a <= 2100 && Number.isFinite(n) && isoDe(n) === iso ? iso : null; // refuse le 31/02 et les années aberrantes
 }
 
 function montant(texte) {
   let t = String(texte ?? '').replace(/[\s€]|EUR/gi, '');
-  if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
-  return /^\d+(\.\d{1,2})?$/.test(t) && Number(t) > 0 ? Number(t) : null;
+  // Le dernier séparateur est la décimale : 1.234,50 comme 1,234.50.
+  if (t.includes(',')) t = t.lastIndexOf('.') > t.lastIndexOf(',') ? t.replace(/,/g, '') : t.replace(/\./g, '').replace(',', '.');
+  return /^\d+(\.\d{1,2})?$/.test(t) && Number(t) > 0 && Number(t) <= MAXIMUM ? Number(t) : null;
 }
 
 function lireCsv(texte) {
@@ -157,9 +159,15 @@ const COLONNES = {
   email: ['email', 'mail', 'courriel', 'adresseemail'],
   telephone: ['telephone', 'tel', 'mobile', 'portable'],
   client_type: ['typedeclient', 'typeclient', 'categorieclient'],
+  reste: ['resteapayer', 'restedu', 'restantdu', 'montantrestant', 'soldedu'],
 };
 // Statut complet seulement : « solde à payer » ou « payée partiellement » restent ouverts.
-const FINIS = /^(accepte|signe|paye|regle|encaisse|solde|refuse|annule|abandonne|perdu|termine)e?s?$/;
+// « Acceptée » ou « signée » clôt un devis, jamais une facture : elle reste à payer.
+const FINIS = {
+  devis: /^(accepte|signe|facture|paye|regle|encaisse|solde|refuse|annule|abandonne|perdu|termine|clos|cloture)e?s?$/,
+  facture: /^(paye|regle|encaisse|solde|refuse|annule|abandonne|perdu|termine|clos|cloture)e?s?$/,
+};
+const PARTIEL = /partiel|soldeapayer|acompte/;
 const BROUILLON = /^(brouillon|draft)/;
 
 function normaliser(brut, typeParDefaut) {
@@ -182,11 +190,22 @@ function normaliser(brut, typeParDefaut) {
   // Sans échéance sur une facture : 30 jours, à vérifier par l'artisan.
   if (type === 'facture' && !echeance) echeance = isoDe(jours(date) + 30);
   const statut = simple(brut.statut);
+  const resteBrut = String(brut.reste ?? '').trim();
+  const soldee = resteBrut !== '' && /^0+([.,]0+)?$/.test(resteBrut.replace(/[\s€]|EUR/gi, ''));
+  const reste = type === 'facture' && resteBrut && !soldee ? montant(resteBrut) : null;
+  if (type === 'facture' && resteBrut && !soldee && (reste === null || reste > somme)) return { erreurs: ['reste à payer'] };
+  const fini = FINIS[type].test(statut) ? String(brut.statut).trim() : type === 'facture' && soldee ? 'Payée' : null;
+  const genre = simple(brut.client_type);
   return { dossier: {
     type, client, numero, montant: somme, date, echeance: type === 'facture' ? echeance : null,
+    reste: reste !== null && reste < somme ? reste : null,
+    resteInconnu: !resteBrut,
+    partiel: type === 'facture' && !fini && reste === null && PARTIEL.test(statut),
+    echeanceSupposee: type === 'facture' && !echeanceBrute,
+    proInconnu: !genre,
     email: String(brut.email ?? '').trim(), telephone: String(brut.telephone ?? '').trim(),
-    pro: simple(brut.client_type).startsWith('pro') || simple(brut.client_type).startsWith('entreprise'),
-    fini: FINIS.test(statut) || (type === 'devis' && /^facturee?$/.test(statut)) ? String(brut.statut).trim() : null, relances: [],
+    pro: genre.startsWith('pro') || genre.startsWith('entreprise'),
+    fini, relances: [],
   } };
 }
 
@@ -201,25 +220,37 @@ function importer(texte, typeParDefaut) {
   }
   const absentes = ['client', 'numero', 'montant', 'date'].filter((c) => !(c in index));
   if (absentes.length) return { dossiers: [], rejets: [`Colonnes introuvables : ${absentes.join(', ')}. Colonnes lues : ${entete.join(', ')}.`] };
-  const dossiers = [], rejets = [];
+  const dossiers = [], rejets = [], vus = new Set();
   lignes.forEach((l, i) => {
     const brut = Object.fromEntries(Object.entries(index).map(([cle, n]) => [cle, l[n]]));
     if (BROUILLON.test(simple(brut.statut))) return rejets.push(`Ligne ${i + 2} : brouillon ignoré.`);
     const r = normaliser(brut, typeParDefaut);
-    if (r.dossier) dossiers.push(r.dossier);
-    else rejets.push(`Ligne ${i + 2} : ${r.erreurs.join(', ')} manquant ou illisible.`);
+    if (r.dossier) {
+      if (vus.has(cle(r.dossier))) return rejets.push(`Ligne ${i + 2} : numéro ${r.dossier.numero} en double, seule la première ligne est gardée.`);
+      vus.add(cle(r.dossier));
+      if (r.dossier.partiel) rejets.push(`Ligne ${i + 2} : paiement partiel, indiquez le reste à payer sur la fiche.`);
+      dossiers.push(r.dossier);
+    } else rejets.push(`Ligne ${i + 2} : ${r.erreurs.join(', ')} manquant ou illisible.`);
   });
   return { dossiers, rejets };
 }
 
-const cle = (d) => `${d.type}|${simple(d.numero)}`;
+// La ponctuation compte : F-12 et F1-2 sont deux documents différents.
+const cle = (d) => `${d.type}|${String(d.numero).toLowerCase().replace(/\s+/g, '')}`;
+const du = (d) => d.reste ?? d.montant;
 
 // Un réimport met à jour les informations, garde les relances faites et ne rouvre pas un dossier clos.
 function fusionner(anciens, nouveaux) {
   const parCle = new Map(anciens.map((d) => [cle(d), d]));
   for (const n of nouveaux) {
     const a = parCle.get(cle(n));
-    parCle.set(cle(n), a ? { ...n, email: n.email || a.email, telephone: n.telephone || a.telephone, fini: n.fini || a.fini, relances: a.relances } : n);
+    if (!a) { parCle.set(cle(n), n); continue; }
+    // Une information absente du nouveau fichier ne remplace jamais une information connue.
+    const garde = { ...n, email: n.email || a.email, telephone: n.telephone || a.telephone, fini: n.fini || a.fini, relances: a.relances };
+    if (n.echeanceSupposee && a.echeance && !a.echeanceSupposee) { garde.echeance = a.echeance; garde.echeanceSupposee = a.echeanceSupposee; }
+    if (n.proInconnu) { garde.pro = a.pro; garde.proInconnu = a.proInconnu; }
+    if (n.resteInconnu !== false && !n.fini && a.reste != null && n.montant === a.montant) { garde.reste = a.reste; garde.partiel = false; }
+    parCle.set(cle(n), garde);
   }
   return [...parCle.values()];
 }
@@ -242,7 +273,7 @@ const dateFr = (iso) => iso.split('-').reverse().join('/');
 function message(d, rang, reglages) {
   const signature = [reglages.signature, reglages.entreprise].filter(Boolean).join('\n');
   const fin = `\n\nBonne journée,${signature ? '\n' + signature : ''}`;
-  const ref = `${d.numero} du ${dateFr(d.date)} (${euros(d.montant)})`;
+  const ref = `${d.numero} du ${dateFr(d.date)} (${euros(d.montant)}${d.reste != null ? `, dont il reste ${euros(d.reste)} à régler` : ''})`;
   if (d.type === 'devis') {
     const corps = [
       `Je reviens vers vous au sujet du devis ${ref}. Avez-vous pu le regarder ? Je réponds à vos questions si vous en avez.`,
@@ -260,6 +291,28 @@ function message(d, rang, reglages) {
   if (rang >= 3 && d.pro) corps += ' Entre professionnels, le retard ouvre droit à des pénalités et à une indemnité forfaitaire de 40 € pour frais de recouvrement (article L. 441-10 du Code de commerce).';
   return { objet: `Facture ${d.numero} à régler`, texte: `Bonjour ${d.client},\n\n${corps}${fin}` };
 }
+
+// Vérifie et normalise une sauvegarde avant qu’elle ne remplace quoi que ce soit.
+function lireEtat(texte) {
+  const e = JSON.parse(texte);
+  const refuser = () => { throw new Error('format'); };
+  if (!e || !Array.isArray(e.dossiers)) refuser();
+  const somme = (v) => (typeof v === 'number' && v > 0 && v <= MAXIMUM ? v : refuser());
+  const jour = (v) => dateIso(v) ?? refuser();
+  const chaine = (v) => (typeof v === 'string' ? v : refuser());
+  const dossiers = e.dossiers.map((d) => {
+    if (!d || !['devis', 'facture'].includes(d.type) || !Array.isArray(d.relances)) refuser();
+    return { ...d, client: chaine(d.client), numero: chaine(d.numero), email: chaine(d.email), telephone: chaine(d.telephone),
+      montant: somme(d.montant), reste: d.reste == null ? null : somme(d.reste), partiel: d.partiel === true, pro: d.pro === true,
+      date: jour(d.date), echeance: d.type === 'facture' ? jour(d.echeance) : null,
+      fini: d.fini ? String(d.fini) : null, relances: d.relances.map(jour).sort() };
+  });
+  const reglages = { ...REGLAGES, ...e.reglages };
+  chaine(reglages.entreprise); chaine(reglages.signature);
+  for (const n of [reglages.delaisDevis, reglages.delaisFacture]) if (!delaisValides(n)) refuser();
+  return { reglages, dossiers };
+}
+const delaisValides = (n) => Array.isArray(n) && n.length === 3 && n.every((x) => Number.isInteger(x) && x >= 0 && x <= 3650) && n[0] < n[1] && n[1] < n[2];
 
 function exemple(aujourdhui) {
   const il = (n) => isoDe(jours(aujourdhui) - n);
@@ -285,28 +338,46 @@ function exemple(aujourdhui) {
   let etat = { reglages: { ...REGLAGES }, dossiers: [] };
   const retouches = new Map();
 
-  function lireEtat(texte) {
-    const e = JSON.parse(texte);
-    if (!e || !Array.isArray(e.dossiers)) throw new Error('format');
-    const valides = e.dossiers.every((d) => d && ['devis', 'facture'].includes(d.type) && typeof d.client === 'string' && typeof d.numero === 'string'
-      && typeof d.email === 'string' && typeof d.telephone === 'string'
-      && Number.isFinite(d.montant) && dateIso(d.date) && (d.type === 'devis' || dateIso(d.echeance)) && Array.isArray(d.relances) && d.relances.every(dateIso));
-    const reglages = { ...REGLAGES, ...e.reglages };
-    const reglagesValides = typeof reglages.entreprise === 'string' && typeof reglages.signature === 'string'
-      && [reglages.delaisDevis, reglages.delaisFacture].every((n) => Array.isArray(n) && n.length === 3 && n.every(Number.isInteger));
-    if (!valides || !reglagesValides) throw new Error('format');
-    return { reglages, dossiers: e.dossiers };
+  const dire = (texte) => {
+    $('message').replaceChildren(texte ? el('div', { className: 'alerte', textContent: texte }) : '');
+    if (texte) $('message').scrollIntoView({ block: 'nearest' });
+  };
+  let vu = null; // dernier contenu lu ou écrit par cet onglet
+  let bloque = false; // données illisibles sans copie : on n’écrit pas par-dessus
+  let jourAffiche = '';
+  const stockage = () => { try { return localStorage.getItem(STOCK); } catch { return vu; } };
+  function charger() {
+    let stocke = null;
+    try { stocke = localStorage.getItem(STOCK); }
+    catch { return dire('Cet appareil refuse l’enregistrement (navigation privée ?). Téléchargez une sauvegarde avant de fermer.'); }
+    vu = stocke;
+    if (!stocke) { etat = { reglages: { ...REGLAGES }, dossiers: [] }; bloque = false; return; }
+    try { etat = lireEtat(stocke); bloque = false; }
+    catch {
+      // Ne pas écraser des données illisibles : on les garde sous une autre clé.
+      try { localStorage.setItem(STOCK + '-illisible', stocke); dire('Les données enregistrées sont illisibles ; une copie a été conservée. Restaurez une sauvegarde.'); }
+      catch { bloque = true; dire('Les données enregistrées sont illisibles et la copie a échoué : rien ne sera écrit par-dessus. Restaurez une sauvegarde.'); }
+    }
   }
-  const dire = (texte) => $('message').replaceChildren(texte ? el('div', { className: 'alerte', textContent: texte }) : '');
+  // Avant toute modification : si un autre onglet a écrit, on recharge au lieu d’écraser.
+  function aJour() {
+    if (stockage() === vu) return true;
+    charger(); afficher();
+    dire('Les données ont changé dans un autre onglet. La liste est rechargée : refaites votre action.');
+    return false;
+  }
   function enregistrer() {
-    try { localStorage.setItem(STOCK, JSON.stringify(etat)); }
-    catch { dire('Impossible d’enregistrer sur cet appareil (navigation privée ?). Téléchargez une sauvegarde avant de fermer.'); }
+    if (!bloque) {
+      try { const texte = JSON.stringify(etat); localStorage.setItem(STOCK, texte); vu = texte; }
+      catch { dire('Impossible d’enregistrer sur cet appareil (navigation privée ?). Téléchargez une sauvegarde avant de fermer.'); }
+    } else dire('Rien n’est enregistré sur cet appareil tant que vous n’avez pas restauré une sauvegarde.');
     afficher();
   }
+  const modifier = (action) => { if (aJour()) { action(); enregistrer(); } };
 
   function carte(d, s) {
     const m = message(d, s.rang, etat.reglages);
-    const retouche = `${cle(d)}|${s.rang}`;
+    const retouche = `${cle(d)}|${d.email}|${d.telephone}|${m.texte}`; // si le dossier change, la retouche est abandonnée
     const zone = el('textarea', { value: retouches.get(retouche) ?? m.texte });
     zone.addEventListener('input', () => retouches.set(retouche, zone.value));
     zone.setAttribute('aria-label', `Message pour ${d.client}`);
@@ -321,17 +392,36 @@ function exemple(aujourdhui) {
     const tel = d.telephone.replace(/[^\d+]/g, '');
     if (tel) boutons.append(lien('SMS', () => `sms:${tel}?&body=${encodeURIComponent(zone.value)}`));
     boutons.append(
-      bouton('J’ai relancé', () => { d.relances.push(maintenant()); enregistrer(); }, 'principal'),
+      bouton('J’ai relancé', () => modifier(() => d.relances.push(maintenant())), 'principal'),
       bouton(d.type === 'devis' ? 'Accepté' : 'Payée', () => clore(d, d.type === 'devis' ? 'Accepté' : 'Payée')),
       bouton('Abandonner', () => clore(d, 'Abandonné')),
     );
-    return el('div', { className: 'carte' }, entete(d, `Relance ${s.rang}${s.retard ? ` · ${s.retard} jours de retard` : ''}`, s.retard > 0), zone, boutons);
+    if (d.type === 'facture') boutons.append(bouton('Paiement partiel', () => partiel(d)));
+    if (d.relances.length) boutons.append(annuler(d));
+    return el('div', { className: 'carte' }, entete(d, `Relance ${s.rang}${s.retard ? ` · ${s.retard} jours de retard` : ''}`, s.retard > 0),
+      ...(d.partiel ? [el('div', { className: 'alerte', textContent: 'Paiement partiel : indiquez le reste à payer avant d’envoyer.' })] : []),
+      contact(d), zone, boutons);
   }
-  function clore(d, motif) { d.fini = motif; enregistrer(); }
+  function clore(d, motif) { modifier(() => { d.fini = motif; }); }
+  const annuler = (d) => el('button', { type: 'button', textContent: 'Annuler la dernière relance', onclick: () => modifier(() => d.relances.pop()) });
+  function partiel(d) {
+    const saisie = prompt('Combien reste-t-il à payer (€) ?', String(du(d)).replace('.', ','));
+    if (saisie === null) return;
+    const somme = montant(saisie);
+    if (somme === null || somme > d.montant) return dire('Indiquez un montant supérieur à 0 et au plus égal au total de la facture. Si tout est réglé, touchez « Payée ».');
+    modifier(() => { d.reste = somme < d.montant ? somme : null; d.partiel = false; });
+  }
+  function contact(d) {
+    const tel = d.telephone.replace(/[^\d+]/g, '');
+    const ligne = el('div', { className: 'doux' });
+    if (tel) ligne.append(el('a', { href: `tel:${tel}`, textContent: d.telephone }));
+    if (d.email) ligne.append(tel ? ' · ' : '', d.email);
+    return ligne;
+  }
   function entete(d, note, rouge) {
     return el('div', { className: 'ligne' },
       el('div', {}, el('strong', { textContent: d.client }), el('div', { className: 'doux', textContent: `${d.type === 'devis' ? 'Devis' : 'Facture'} ${d.numero} du ${dateFr(d.date)}` })),
-      el('div', {}, el('strong', { textContent: euros(d.montant) }), el('div', { className: rouge ? 'retard' : 'doux', textContent: note })));
+      el('div', {}, el('strong', { textContent: euros(du(d)) }), el('div', { className: rouge ? 'retard' : 'doux', textContent: note })));
   }
   function tableau(liste, note, action) {
     if (!liste.length) return el('p', { className: 'doux', textContent: 'Rien ici.' });
@@ -342,26 +432,28 @@ function exemple(aujourdhui) {
     const jour = maintenant();
     const tout = etat.dossiers.map((d) => ({ d, s: situation(d, etat.reglages, jour) }));
     const de = (e) => tout.filter((x) => x.s.etat === e);
-    const somme = (liste) => euros(liste.reduce((t, x) => t + x.d.montant, 0));
+    jourAffiche = jour;
+    const somme = (liste) => euros(liste.reduce((t, x) => t + du(x.d), 0));
     const ouverts = tout.filter((x) => x.s.etat !== 'fini');
-    const aFaire = de('a_relancer').sort((a, b) => b.s.retard - a.s.retard || b.d.montant - a.d.montant);
+    const aFaire = de('a_relancer').sort((a, b) => b.s.retard - a.s.retard || du(b.d) - du(a.d));
     const bloc = (valeur, libelle) => el('div', {}, el('strong', { textContent: valeur }), el('span', { textContent: libelle }));
     $('resume').replaceChildren(
       bloc(somme(ouverts.filter((x) => x.d.type === 'devis')), 'en devis sans réponse'),
       bloc(somme(ouverts.filter((x) => x.s.retard > 0)), 'en factures en retard'),
       bloc(String(aFaire.length), 'à relancer aujourd’hui'));
+    const retirer = (x) => el('button', { type: 'button', textContent: x.d.type === 'devis' ? 'Accepté' : 'Payée', onclick: () => clore(x.d, x.d.type === 'devis' ? 'Accepté' : 'Payée') });
+    const acompte = (x) => (x.d.type === 'facture' ? [el('button', { type: 'button', textContent: 'Paiement partiel', onclick: () => partiel(x.d) })] : []);
+    const abandonner = (x) => el('button', { type: 'button', textContent: 'Abandonner', onclick: () => clore(x.d, 'Abandonné') });
     const epuises = de('epuise');
     $('aujourdhui').replaceChildren(
       ...(aFaire.length ? aFaire.map((x) => carte(x.d, x.s)) : [el('p', { className: 'doux', textContent: etat.dossiers.length ? 'Personne à relancer aujourd’hui.' : 'Aucun dossier. Importez un fichier, ajoutez-en un ou chargez l’exemple dans les réglages.' })]),
       ...(epuises.length ? [el('h2', { textContent: 'Trois relances sans réponse : appelez, ou classez' }),
         ...epuises.map((x) => el('div', { className: 'carte' }, entete(x.d, x.s.retard ? `${x.s.retard} jours de retard` : 'Sans réponse', x.s.retard > 0),
-          el('div', { className: 'boutons' },
-            el('button', { type: 'button', textContent: x.d.type === 'devis' ? 'Accepté' : 'Payée', onclick: () => clore(x.d, x.d.type === 'devis' ? 'Accepté' : 'Payée') }),
-            el('button', { type: 'button', textContent: 'Abandonner', onclick: () => clore(x.d, 'Abandonné') }))))] : []));
-    const retirer = (x) => el('button', { type: 'button', textContent: x.d.type === 'devis' ? 'Accepté' : 'Payée', onclick: () => clore(x.d, x.d.type === 'devis' ? 'Accepté' : 'Payée') });
-    $('plusTard').replaceChildren(tableau(de('plus_tard'), (x) => `relance le ${dateFr(x.s.le)}`, (x) => el('div', { className: 'boutons' }, retirer(x),
-      ...(x.d.relances.length ? [el('button', { type: 'button', textContent: 'Annuler la dernière relance', onclick: () => { x.d.relances.pop(); enregistrer(); } })] : []))));
-    $('termines').replaceChildren(tableau(de('fini'), (x) => x.d.fini, (x) => el('button', { type: 'button', textContent: 'Rouvrir', onclick: () => { x.d.fini = null; enregistrer(); } })));
+          contact(x.d),
+          el('div', { className: 'boutons' }, retirer(x), ...acompte(x), abandonner(x), annuler(x.d))))] : []));
+    $('plusTard').replaceChildren(tableau(de('plus_tard'), (x) => `relance le ${dateFr(x.s.le)}`, (x) => el('div', { className: 'boutons' }, retirer(x), ...acompte(x), abandonner(x),
+      ...(x.d.relances.length ? [annuler(x.d)] : []))));
+    $('termines').replaceChildren(tableau(de('fini'), (x) => x.d.fini, (x) => el('button', { type: 'button', textContent: 'Rouvrir', onclick: () => modifier(() => { x.d.fini = null; }) })));
     const f = $('reglages').elements;
     for (const k of ['entreprise', 'signature']) f[k].value = etat.reglages[k];
     for (const k of ['delaisDevis', 'delaisFacture']) f[k].value = etat.reglages[k].join(', ');
@@ -372,15 +464,17 @@ function exemple(aujourdhui) {
     const brut = Object.fromEntries(new FormData(ev.target));
     const r = normaliser(brut, brut.type);
     if (!r.dossier) return dire(`À corriger : ${r.erreurs.join(', ')}.`);
+    if (!aJour()) return;
     if (etat.dossiers.some((d) => cle(d) === cle(r.dossier))) return dire('Ce numéro existe déjà.');
     etat.dossiers.push(r.dossier); ev.target.reset(); dire('Dossier ajouté.'); enregistrer();
   });
   $('reglages').addEventListener('submit', (ev) => {
     ev.preventDefault();
     const v = Object.fromEntries(new FormData(ev.target));
-    const delais = (t) => { const n = t.split(/[^\d]+/).filter(Boolean).map(Number); return n.length === 3 && n[0] < n[1] && n[1] < n[2] ? n : null; };
+    const delais = (t) => { const n = t.split(/[^\d]+/).filter(Boolean).map(Number); return delaisValides(n) ? n : null; };
     const devis = delais(v.delaisDevis), facture = delais(v.delaisFacture);
-    if (!devis || !facture) return dire('Indiquez trois nombres de jours croissants, par exemple 3, 10, 21.');
+    if (!devis || !facture) return dire('Indiquez trois nombres de jours croissants (3650 au plus), par exemple 3, 10, 21.');
+    if (!aJour()) return;
     etat.reglages = { entreprise: v.entreprise.trim(), signature: v.signature.trim(), delaisDevis: devis, delaisFacture: facture };
     dire('Réglages enregistrés.'); enregistrer();
   });
@@ -392,6 +486,7 @@ function exemple(aujourdhui) {
     try { texte = new TextDecoder('utf-8', { fatal: true }).decode(octets); }
     catch { texte = new TextDecoder('windows-1252').decode(octets); } // export Excel
     const r = importer(texte, $('typeImport').value);
+    if (!aJour()) { ev.target.value = ''; return; }
     etat.dossiers = fusionner(etat.dossiers, r.dossiers);
     ev.target.value = '';
     dire([`${r.dossiers.length} dossier(s) importé(s).`, ...r.rejets.slice(0, 10), r.rejets.length > 10 ? `… et ${r.rejets.length - 10} autres lignes.` : ''].filter(Boolean).join('\n'));
@@ -406,29 +501,30 @@ function exemple(aujourdhui) {
     if (!fichier) return;
     try {
       const lu = lireEtat(await fichier.text());
+      if (!aJour()) return;
       if (etat.dossiers.length && !confirm('Remplacer tous les dossiers actuels par ceux de la sauvegarde ?')) return;
-      etat = lu; dire('Sauvegarde restaurée.'); enregistrer();
+      etat = lu; bloque = false; retouches.clear(); dire('Sauvegarde restaurée.'); enregistrer();
     } catch { dire('Ce fichier n’est pas une sauvegarde de cet outil.'); }
     finally { ev.target.value = ''; }
   });
   $('exemple').onclick = () => {
+    if (!aJour()) return;
     if (etat.dossiers.length && !confirm('Remplacer les dossiers actuels par l’exemple ?')) return;
     etat = { reglages: { ...etat.reglages, entreprise: etat.reglages.entreprise || 'Menuiserie Exemple', signature: etat.reglages.signature || 'Paul' }, dossiers: exemple(maintenant()) };
-    dire('Exemple chargé : clients fictifs.'); enregistrer();
+    bloque = false; retouches.clear(); dire('Exemple chargé : clients fictifs.'); enregistrer();
   };
   $('vider').onclick = () => {
     if (!confirm('Effacer tous les dossiers et réglages de cet appareil ? Sans sauvegarde, c’est définitif.')) return;
-    etat = { reglages: { ...REGLAGES }, dossiers: [] }; dire('Tout est effacé.'); enregistrer();
+    etat = { reglages: { ...REGLAGES }, dossiers: [] }; bloque = false; retouches.clear(); dire('Tout est effacé.'); enregistrer();
   };
 
-  try {
-    const stocke = localStorage.getItem(STOCK);
-    if (stocke) etat = lireEtat(stocke);
-  } catch {
-    // Ne pas écraser des données illisibles : on les garde sous une autre clé.
-    try { localStorage.setItem(STOCK + '-illisible', localStorage.getItem(STOCK)); } catch {}
-    dire('Les données enregistrées sont illisibles ; une copie a été conservée. Restaurez une sauvegarde.');
-  }
+  // Autre onglet, ou page reprise le lendemain : on remet la liste à jour.
+  addEventListener('storage', (ev) => { if (ev.key === STOCK || ev.key === null) { charger(); afficher(); } });
+  const nouveauJour = () => { if (maintenant() !== jourAffiche) afficher(); };
+  document.addEventListener('visibilitychange', nouveauJour);
+  addEventListener('pageshow', nouveauJour);
+  setInterval(nouveauJour, 60000);
+  charger();
   afficher();
 })();
 </script>

@@ -96,7 +96,7 @@ Deno.serve(async (req) => {
     try {
       const noteLine =
         `Quiz audit /audit — Profil : ${profil} — ${scoreTotal}/36 ` +
-        `(orga ${scoreOrganisation} / vente ${scoreVente} / IA ${scoreIa})`;
+        `(orga ${scoreOrganisation} / vente ${scoreVente} / relances ${scoreIa})`;
 
       // Dédup par email + activité, comme la fonction formation-lead.
       const { data: existing, error: readErr } = await db
@@ -170,7 +170,7 @@ Deno.serve(async (req) => {
           "",
           `• Organisation : ${scoreOrganisation}/12`,
           `• Système de vente : ${scoreVente}/12`,
-          `• IA & Automatisation : ${scoreIa}/12`,
+          `• Relances et paiements : ${scoreIa}/12`,
           `• Total : ${scoreTotal}/36`,
         ].join("\n");
 

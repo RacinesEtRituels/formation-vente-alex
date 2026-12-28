@@ -33,7 +33,8 @@ const description =
 		</p>
 	</div>
 
-	<div id="audit-quiz-root"></div>
+	<!-- Offres en attribut (échappé par Astro) : dans define:vars, un titre contenant </SCRIPT> sortirait du script. -->
+	<div id="audit-quiz-root" data-offres={JSON.stringify(OFFERS)}></div>
 </Layout>
 
 <style is:global>
@@ -216,7 +217,7 @@ const description =
 	}
 </style>
 
-<script is:inline define:vars={{ AUDIT_ENDPOINT, OFFERS }}>
+<script is:inline define:vars={{ AUDIT_ENDPOINT }}>
 	(function () {
 		// ---- QUESTIONS : 12 questions, 3 thèmes de 4 questions, chaque réponse notée 0 à 3 ----
 		// Ici, plus la note est haute, plus il y a de temps à gagner (0 = rien à automatiser).
@@ -264,6 +265,7 @@ const description =
 		};
 		const SEUIL_THEME = 6; // sur 12 : à partir de là, le thème vaut la peine (aucun thème au seuil = rien à automatiser)
 
+		const OFFERS = JSON.parse(document.getElementById("audit-quiz-root").dataset.offres);
 		const offre = (slug) => OFFERS.find((o) => o.slug === slug);
 		const montant = (n) => n.toLocaleString("fr-FR", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 });
 		const prix = (o) => `${montant(o.setup)} € de mise en place, puis ${montant(o.monthly)} € par mois`;

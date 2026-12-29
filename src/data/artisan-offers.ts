@@ -1,20 +1,12 @@
 // Liste de secours : la liste à jour est dans Pilotage360 (voir offres.ts).
 export const artisanOffers = [
 	{
-		slug: "relances",
-		title: "Relances devis et factures",
-		description:
-			"La liste des devis sans réponse et des factures impayées, avec un message de relance prêt à relire. C’est vous qui décidez de l’envoyer.",
-		setup: 290,
-		monthly: 29,
-	},
-	{
 		slug: "devis-du-camion",
-		title: "Devis du camion",
+		title: "Devis et relances, installés chez vous",
 		description:
-			"Vous dictez sur votre téléphone en sortant du chantier. Vous recevez un devis prêt à relire, aux prix de votre grille, et un compte rendu pour le client.",
+			"Je règle avec vous un logiciel de devis du marché, ou celui que vous avez déjà : vos prix, vos modèles, vos relances prêtes à relire. Je vous forme sur place et je reste joignable 30 jours.",
 		setup: 590,
-		monthly: 49,
+		monthly: 0,
 	},
 	{
 		slug: "avis-google",

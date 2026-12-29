@@ -223,9 +223,9 @@ const description =
 		// Ici, plus la note est haute, plus il y a de temps à gagner (0 = rien à automatiser).
 		// Les clés organisation / vente / ia sont gardées pour la fonction audit-lead-alex
 		// (colonnes score_organisation, score_vente, score_ia, 0 à 12 chacune) :
-		//   organisation = devis et paperasse -> « Devis du camion »
+		//   organisation = devis et paperasse -> « Devis et relances, installés chez vous »
 		//   vente        = être trouvé sur Google -> « Avis et fiche Google »
-		//   ia           = relances et paiements -> « Relances devis et factures »
+		//   ia           = relances et paiements -> la même offre que les devis
 		// Chaque option d'une question a une note différente (la sélection s'appuie dessus).
 		const QUESTIONS = [
 			{ cat: "organisation", label: "Devis", q: "Combien de devis faites-vous par semaine ?",
@@ -257,18 +257,20 @@ const description =
 		// ---- RECOMMANDATION ----
 		const THEMES = {
 			organisation: { nom: "Devis et paperasse", offre: "devis-du-camion",
-				pourquoi: "Vos devis vous coûtent des soirées, et parfois des chantiers. Vous dictez en sortant du chantier, le devis arrive prêt à relire, aux prix de votre grille." },
+				pourquoi: "Vos devis vous coûtent des soirées, et parfois des chantiers. Je règle un logiciel à vos prix et je vous forme sur place, pour que le devis parte plus vite." },
 			vente: { nom: "Être trouvé sur Google", offre: "avis-google",
 				pourquoi: "Les clients qui cherchent un artisan près de chez eux choisissent sur Google Maps, d'après les avis. Votre fiche et vos avis sont le premier chantier." },
-			ia: { nom: "Relances et paiements", offre: "relances",
-				pourquoi: "Un devis jamais relancé ou une facture oubliée, c'est de l'argent qui reste dehors. La liste est tenue et le message de relance est prêt : vous le relisez et vous décidez." },
+			ia: { nom: "Relances et paiements", offre: "devis-du-camion",
+				pourquoi: "Un devis jamais relancé ou une facture oubliée, c'est de l'argent qui reste dehors. Je règle le suivi de vos devis et factures, avec des messages de relance prêts : vous relisez et vous décidez." },
 		};
 		const SEUIL_THEME = 6; // sur 12 : à partir de là, le thème vaut la peine (aucun thème au seuil = rien à automatiser)
 
 		const OFFERS = JSON.parse(document.getElementById("audit-quiz-root").dataset.offres);
 		const offre = (slug) => OFFERS.find((o) => o.slug === slug);
 		const montant = (n) => n.toLocaleString("fr-FR", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 });
-		const prix = (o) => `${montant(o.setup)} € de mise en place, puis ${montant(o.monthly)} € par mois`;
+		const prix = (o) => `${montant(o.setup)} € de mise en place${o.monthly > 0 ? `, puis ${montant(o.monthly)} € par mois` : ", une seule fois"}`;
+		// Devis et relances mènent à la même installation : ne la proposer (et la compter) qu'une fois.
+		const offresPour = (themes) => [...new Set(themes.map((c) => THEMES[c].offre))].map(offre);
 
 		// ---- ÉTAT ----
 		let current = -1; // -1 = intro
@@ -371,7 +373,7 @@ const description =
 			if (forts.length === 0) {
 				profil = "Déjà bien organisé";
 			} else if (forts.length === 3) {
-				profil = "Les trois formules";
+				profil = "Devis, Google et relances";
 			} else {
 				profil = THEMES[forts[0]].nom;
 			}
@@ -431,17 +433,19 @@ const description =
 				texte = `${bonjour}vous perdez peu de temps sur les devis, Google et les relances. Une automatisation ne vous ferait pas gagner grand-chose, et je préfère vous le dire. Si vous voulez signer plus de chantiers, c'est plutôt la vente qu'il faut travailler.`;
 				cta = `<a class="aq-cta" href="/#formation-vente">Voir la formation vente</a>`;
 			} else if (forts.length === 3) {
-				const p = ["organisation", "vente", "ia"].map((c) => offre(THEMES[c].offre)).reduce((t, o) => ({ setup: t.setup + o.setup, monthly: t.monthly + o.monthly }), { setup: 0, monthly: 0 });
-				titre = "Les trois formules vous feraient gagner du temps";
-				texte = `${bonjour}vos devis, votre visibilité et vos relances vous coûtent tous les trois du temps ou de l'argent. Ensemble, les trois formules reviennent à ${prix(p)}. On peut commencer par une seule : celle des devis, en général.`;
+				const p = offresPour(["organisation", "vente", "ia"]).reduce((t, o) => ({ setup: t.setup + o.setup, monthly: t.monthly + o.monthly }), { setup: 0, monthly: 0 });
+				titre = "Devis, Google et relances : il y a du temps à gagner partout";
+				texte = `${bonjour}vos devis, votre visibilité et vos relances vous coûtent tous les trois du temps ou de l'argent. L'installation des devis et des relances, avec la formule Google, revient à ${prix(p)}. On peut commencer par les devis et les relances.`;
 				cta = `<a class="aq-cta" href="/#artisans">Voir les formules</a>`;
 			} else {
 				const t = THEMES[forts[0]];
 				const o = offre(t.offre);
 				titre = `Commencez par « ${echapper(o.title)} »`;
 				texte = `${bonjour}${t.pourquoi} (${prix(o)}.)`;
-				if (forts[1]) {
-					const o2 = offre(THEMES[forts[1]].offre);
+				const o2 = offresPour(forts)[1];
+				if (forts[1] && !o2) {
+					texte += ` La même installation s'occupe aussi de vos ${forts[0] === "ia" ? "devis" : "relances"}.`;
+				} else if (o2) {
 					texte += ` Ensuite, « ${echapper(o2.title)} » vaudrait aussi la peine.`;
 				}
 				cta = `<a class="aq-cta" href="/#${o.slug}">Voir « ${echapper(o.title)} »</a>`;

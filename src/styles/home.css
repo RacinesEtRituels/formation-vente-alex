@@ -265,11 +265,6 @@ a {
 	list-style: none;
 }
 
-/* Quatre offres artisans : deux par ligne. */
-#artisans .offer-grid {
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
 .example-grid {
 	grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -419,7 +414,6 @@ a {
 		display: none;
 	}
 
-	#artisans .offer-grid,
 	.offer-grid,
 	.example-grid {
 		grid-template-columns: minmax(0, 1fr);

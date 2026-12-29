@@ -83,10 +83,10 @@ const coachingVideoUrl = "https://app.heygen.com/embeds/e6545eead0ac4fb5ab50920c
 			<section class="section section-muted" id="artisans" aria-labelledby="titre-artisans">
 				<div class="container">
 					<p class="eyebrow">Pour les artisans</p>
-					<h2 id="titre-artisans">Vos devis faits depuis le camion, pas le soir</h2>
+					<h2 id="titre-artisans">Moins de soirées sur vos devis et vos relances</h2>
 					<p class="intro">
-						J’installe l’IA dans votre entreprise et je l’entretiens chaque mois. Vous
-						n’avez rien à apprendre ni à coder, et rien ne part chez un client sans votre
+						Je viens chez vous régler l’outil à vos prix, puis on fait ensemble un vrai
+						devis. Vous n’avez rien à coder, et rien ne part chez un client sans votre
 						relecture.
 					</p>
 					<ul class="offer-grid">
@@ -96,7 +96,7 @@ const coachingVideoUrl = "https://app.heygen.com/embeds/e6545eead0ac4fb5ab50920c
 								<p>{offer.description}</p>
 								<div class="offer-footer">
 									<p class="offer-price">
-										<strong>{montant(offer.setup)} €</strong><span>{offer.monthly > 0 ? `installation, puis ${montant(offer.monthly)} € par mois` : "une seule fois, sans abonnement"}</span>
+										<strong>{montant(offer.setup)} €</strong><span>{offer.monthly > 0 ? `installation, puis ${montant(offer.monthly)} € par mois` : "une seule fois"}</span>
 									</p>
 									<a class="button button-outline" href={artisanEmailLink}>Demander une démo</a>
 								</div>
@@ -108,8 +108,10 @@ const coachingVideoUrl = "https://app.heygen.com/embeds/e6545eead0ac4fb5ab50920c
 						automatisation sur mesure et tri des e-mails.
 					</p>
 					<p class="section-note">
-						L’abonnement, quand il y en a un, couvre les outils, l’entretien des
-						connexions et les retouches. Aucune place dans le classement Google n’est
+						L’abonnement du logiciel de devis n’est pas compris : vous le payez directement
+						à l’éditeur, et je vous donne son prix avant de commencer. Après
+						l’installation, un suivi mensuel est possible, sans obligation. Pour la fiche
+						Google, le prix par mois couvre les réponses aux avis, les mises à jour et le relevé. Aucune place dans le classement Google n’est
 						garantie. TVA non applicable, article 293 B du CGI. Prix, durée et
 						résiliation précisés sur le devis remis avant toute installation.
 					</p>

@@ -5,7 +5,7 @@ export const artisanOffers = [
 		title: "Devis et relances, installés chez vous",
 		description:
 			"Je règle avec vous un logiciel de devis du marché, ou celui que vous avez déjà : vos prix, vos modèles, vos relances prêtes à relire. Je vous forme sur place et je reste joignable 30 jours.",
-		setup: 590,
+		setup: 990,
 		monthly: 0,
 	},
 	{

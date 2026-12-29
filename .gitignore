@@ -25,3 +25,6 @@ pnpm-debug.log*
 
 # sortie Vercel
 .vercel/
+
+# Relectures locales
+.reviews/

@@ -431,7 +431,7 @@ const description =
 			if (forts.length === 0) {
 				titre = "Vous êtes déjà bien organisé";
 				texte = `${bonjour}vous perdez peu de temps sur les devis, Google et les relances. Une automatisation ne vous ferait pas gagner grand-chose, et je préfère vous le dire. Si vous voulez signer plus de chantiers, c'est plutôt la vente qu'il faut travailler.`;
-				cta = `<a class="aq-cta" href="/#formation-vente">Voir la formation vente</a>`;
+				cta = `<a class="aq-cta" href="/formation-vente#formation-vente">Voir la formation vente</a>`;
 			} else if (forts.length === 3) {
 				const p = offresPour(["organisation", "vente", "ia"]).reduce((t, o) => ({ setup: t.setup + o.setup, monthly: t.monthly + o.monthly }), { setup: 0, monthly: 0 });
 				titre = "Devis, Google et relances : il y a du temps à gagner partout";

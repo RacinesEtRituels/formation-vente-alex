@@ -3,11 +3,13 @@ interface Props {
 	title: string;
 	description?: string;
 	noindex?: boolean;
+	theme?: "senria";
 }
 const {
 	title,
 	description = "Ateliers vente avec Alex — coaching commercial individuel pour solopreneurs.",
 	noindex = true,
+	theme,
 } = Astro.props;
 ---
 
@@ -30,7 +32,7 @@ const {
 			rel="stylesheet"
 		/>
 	</head>
-	<body>
+	<body class={theme ? `theme-${theme}` : undefined}>
 		<nav class="top-nav">
 			<div class="nav-inner">
 				<a href="/"
@@ -127,5 +129,61 @@ const {
 		background: #2a1408;
 		border-left: 4px solid #ff5500;
 		padding: 0.15rem 0.5rem;
+	}
+	@font-face {
+		font-family: Inter;
+		src: url("/immersive/inter-regular.woff2") format("woff2");
+		font-weight: 400 600;
+		font-display: swap;
+	}
+	@font-face {
+		font-family: Inter;
+		src: url("/immersive/inter-bold.woff2") format("woff2");
+		font-weight: 700 900;
+		font-display: swap;
+	}
+	body.theme-senria {
+		background: #070b16;
+		color: #c9d2e6;
+		font-family: Inter, system-ui, sans-serif;
+		font-size: 17px;
+		line-height: 1.7;
+	}
+	.theme-senria h1,
+	.theme-senria h2,
+	.theme-senria h3 {
+		font-family: Inter, system-ui, sans-serif;
+		text-transform: none;
+		letter-spacing: -0.02em;
+		line-height: 1.2;
+		color: #f0f3ff;
+	}
+	.theme-senria h1 {
+		font-size: clamp(2rem, 5vw, 2.75rem);
+	}
+	.theme-senria h2 {
+		font-size: 1.3rem;
+		color: #23d9ff;
+	}
+	.theme-senria a {
+		color: #8fb0ff;
+	}
+	.theme-senria .top-nav,
+	.theme-senria .site-footer {
+		background: #070b16;
+		border-color: rgba(195, 211, 255, 0.13);
+	}
+	.theme-senria .top-nav {
+		border-bottom-width: 1px;
+	}
+	.theme-senria .site-footer {
+		color: #9ba6bc;
+		font-size: 0.85rem;
+	}
+	.theme-senria .footer-links a {
+		color: #c9d2e6;
+	}
+	.theme-senria .footer-links a:hover {
+		color: #23d9ff;
 	}
 </style>

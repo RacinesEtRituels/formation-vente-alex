@@ -9,7 +9,7 @@ const { coachingOffers } = await chargerOffres(Astro.response);
 const emailLink = `mailto:${seller.email}`;
 ---
 
-<Layout title="Conditions générales de vente | Senria Entreprise">
+<Layout title="Conditions générales de vente | Senria Entreprise" theme="senria">
 	<h1>Conditions générales de vente</h1>
 	<p>Version du 6 décembre 2026</p>
 
@@ -19,7 +19,7 @@ const emailLink = `mailto:${seller.email}`;
 		établi au {seller.address}. SIREN {seller.siren}. SIRET du siège {seller.siret}.
 	</p>
 	<p>
-		Pour toute question ou réclamation, contactez le prestataire par e-mail à
+		Pour toute question ou réclamation, contactez le prestataire par e-mail à{" "}
 		<a href={emailLink}>{seller.email}</a>.
 	</p>
 	<p>

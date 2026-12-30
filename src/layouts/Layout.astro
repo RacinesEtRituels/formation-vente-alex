@@ -7,9 +7,9 @@ interface Props {
 }
 const {
 	title,
-	description = "Ateliers vente avec Alex — coaching commercial individuel pour solopreneurs.",
+	description = "Senria Entreprise — automatisation IA et coaching commercial pour artisans et indépendants.",
 	noindex = true,
-	theme,
+	theme = "senria",
 } = Astro.props;
 ---
 
@@ -25,17 +25,11 @@ const {
 		<link rel="icon" href="/favicon.ico" sizes="any" />
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		<meta name="generator" content={Astro.generator} />
-		<link rel="preconnect" href="https://fonts.googleapis.com" />
-		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-		<link
-			href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Montserrat:wght@400;700&display=swap"
-			rel="stylesheet"
-		/>
 	</head>
 	<body class={theme ? `theme-${theme}` : undefined}>
 		<nav class="top-nav">
 			<div class="nav-inner">
-				<a href="/"
+				<a href="/" class="brand-link" title="Retour à l'accueil"
 					><img
 						src="/senria-entreprise-logo.svg"
 						width="494"
@@ -44,6 +38,7 @@ const {
 						class="brand-logo"
 					/></a
 				>
+				<a href="/" class="home-link">← Accueil</a>
 			</div>
 		</nav>
 		<main class="container">
@@ -56,8 +51,7 @@ const {
 				<a href="/cgv">CGV</a> |
 				<a href="/politique-de-confidentialite">Confidentialité</a>
 			</div>
-			© {new Date().getFullYear()} ATELIERS VENTE AVEC ALEX — TOUS DROITS
-			RÉSERVÉS
+			© {new Date().getFullYear()} Senria Entreprise — Tous droits réservés
 		</footer>
 	</body>
 </html>
@@ -126,8 +120,8 @@ const {
 		color: #ff5500;
 	}
 	.placeholder {
-		background: #2a1408;
-		border-left: 4px solid #ff5500;
+		background: #111a2e;
+		border-left: 4px solid #537fff;
 		padding: 0.15rem 0.5rem;
 	}
 	@font-face {
@@ -179,6 +173,35 @@ const {
 	.theme-senria .site-footer {
 		color: #9ba6bc;
 		font-size: 0.85rem;
+	}
+	.theme-senria .nav-inner {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+	}
+	.brand-link {
+		display: inline-block;
+		border-radius: 12px;
+		transition: opacity 0.15s;
+	}
+	.brand-link:hover {
+		opacity: 0.8;
+	}
+	.home-link {
+		font-size: 0.95rem;
+		font-weight: 600;
+		text-decoration: none;
+		padding: 0.5rem 0.9rem;
+		border: 1px solid rgba(195, 211, 255, 0.2);
+		border-radius: 10px;
+		white-space: nowrap;
+	}
+	.theme-senria .home-link {
+		color: #f0f3ff;
+	}
+	.home-link:hover {
+		border-color: #23d9ff;
 	}
 	.theme-senria .footer-links a {
 		color: #c9d2e6;

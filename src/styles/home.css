@@ -1,12 +1,25 @@
+@font-face {
+	font-family: Inter;
+	src: url("/immersive/inter-regular.woff2") format("woff2");
+	font-weight: 400 600;
+	font-display: swap;
+}
+@font-face {
+	font-family: Inter;
+	src: url("/immersive/inter-bold.woff2") format("woff2");
+	font-weight: 700 900;
+	font-display: swap;
+}
+
 :root {
-	--surface: #11100e;
-	--surface-muted: #181613;
-	--line: #38342e;
-	--ink: #fffaf3;
-	--muted: #c9c1b6;
-	--accent: #ff864f;
-	--accent-ink: #1d100a;
-	--heading: "Oswald", "Arial Narrow", sans-serif;
+	--surface: #070b16;
+	--surface-muted: #0d1424;
+	--line: #24304a;
+	--ink: #f0f3ff;
+	--muted: #b4bdd0;
+	--accent: #537fff;
+	--accent-ink: #ffffff;
+	--heading: Inter, system-ui, sans-serif;
 }
 
 * {
@@ -21,7 +34,7 @@ body {
 	margin: 0;
 	background: var(--surface);
 	color: var(--ink);
-	font: 1rem/1.65 "Montserrat", sans-serif;
+	font: 1.0625rem/1.65 Inter, system-ui, sans-serif;
 }
 
 h1,
@@ -120,7 +133,7 @@ a {
 
 .hero {
 	background:
-		linear-gradient(90deg, rgba(17, 16, 14, 0.98) 0%, rgba(17, 16, 14, 0.93) 46%, rgba(17, 16, 14, 0.35) 100%),
+		linear-gradient(90deg, rgba(7, 11, 22, 0.98) 0%, rgba(7, 11, 22, 0.93) 46%, rgba(7, 11, 22, 0.35) 100%),
 		url("https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1600&q=60") center 48% / cover no-repeat,
 		var(--surface);
 	border-bottom: 1px solid var(--line);
@@ -184,7 +197,7 @@ a {
 }
 
 .button:hover {
-	background: #ffa275;
+	background: #8fb0ff;
 }
 
 .button:disabled {
@@ -324,8 +337,8 @@ a {
 }
 
 .form-section {
-	background: #fffaf3;
-	color: #211a15;
+	background: #f0f3ff;
+	color: #111a2e;
 }
 
 .form-card {
@@ -334,7 +347,7 @@ a {
 }
 
 .form-card .intro {
-	color: #53473f;
+	color: #34415f;
 }
 
 .form-card form {
@@ -353,7 +366,7 @@ a {
 	width: 100%;
 	margin-bottom: 0.65rem;
 	padding: 0.7rem;
-	border: 1px solid #9a8b7e;
+	border: 1px solid #8a95ab;
 	border-radius: 0.25rem;
 	background: #fff;
 	color: inherit;
@@ -373,7 +386,7 @@ a {
 }
 
 .consent-row input {
-	accent-color: #8d3b17;
+	accent-color: #537fff;
 	flex: none;
 	width: 1rem;
 	height: 1rem;
@@ -405,7 +418,7 @@ a {
 @media (max-width: 46rem) {
 	.hero {
 		background:
-			linear-gradient(90deg, rgba(17, 16, 14, 0.96), rgba(17, 16, 14, 0.78)),
+			linear-gradient(90deg, rgba(7, 11, 22, 0.96), rgba(7, 11, 22, 0.78)),
 			url("https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1600&q=60") center / cover no-repeat,
 			var(--surface);
 	}
@@ -471,7 +484,7 @@ a {
 }
 
 .floating-audit-cta:hover {
-	background: #ffa275;
+	background: #8fb0ff;
 }
 
 @media (min-width: 48rem) {

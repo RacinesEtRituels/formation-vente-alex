@@ -248,6 +248,30 @@ a {
 	background: var(--surface-muted);
 }
 
+.video-consent {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: 0.9rem;
+	aspect-ratio: 9 / 16;
+	padding: 1rem;
+	border: 1px solid var(--line);
+	border-radius: 0.35rem;
+	background: var(--surface-muted);
+	color: var(--muted);
+	font-size: 0.85rem;
+	line-height: 1.5;
+}
+
+.video-consent p {
+	margin: 0;
+}
+
+.video-consent .button {
+	width: 100%;
+	font-size: 0.85rem;
+}
+
 .coaching-video figcaption {
 	margin-top: 0.65rem;
 	font-size: 0.82rem;
@@ -395,6 +419,13 @@ a {
 
 .consent-row label {
 	font-weight: 400;
+}
+
+.form-note {
+	margin: 0.25rem 0 0.5rem;
+	color: #34415f;
+	font-size: 0.9rem;
+	line-height: 1.55;
 }
 
 .form-error {

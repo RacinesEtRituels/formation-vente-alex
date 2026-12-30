@@ -22,15 +22,19 @@ import { seller } from "../data/seller.mjs";
 	<h2>Données recueillies</h2>
 	<ul>
 		<li>
-			<strong>Questionnaire « Où perdez-vous du temps ? »</strong> (page
-			<a href="/audit">/audit</a>) : votre prénom, votre adresse e-mail et
-			vos réponses aux questions, avec les scores qui en découlent.
+			<strong>Questionnaire « Où perdez-vous du temps ? »</strong> (page{" "}
+			<a href="/audit">/audit</a>) : votre prénom, votre adresse e-mail et vos
+			réponses, avec les scores qui en découlent. L’adresse e-mail est
+			obligatoire : sans elle, le résultat ne peut pas être affiché ni vous
+			être envoyé. Le prénom est facultatif.
 		</li>
 		<li>
-			<strong>Réservation d’une séance de coaching</strong> (page
-			<a href="/formation-vente">/formation-vente</a>) : votre prénom, votre
-			adresse e-mail, votre téléphone si vous le donnez, la formule choisie et
-			le format souhaité (visio ou présentiel).
+			<strong>Réservation d’une séance de coaching</strong> (page{" "}
+			<a href="/formation-vente">/formation-vente</a>) : votre prénom et votre
+			adresse e-mail (obligatoires, sans eux la réservation est impossible),
+			votre téléphone si vous le donnez, la formule choisie, le format souhaité,
+			ainsi que la version des CGV acceptée et votre éventuelle demande de
+			commencer avant la fin du délai de rétractation, avec leur date.
 		</li>
 		<li>
 			<strong>Paiement</strong> : il se fait sur la page sécurisée de Stripe.
@@ -47,15 +51,24 @@ import { seller } from "../data/seller.mjs";
 	<h2>Pourquoi nous les utilisons</h2>
 	<ul>
 		<li>
-			Vous envoyer le résultat du questionnaire et vous recontacter une fois à
-			ce sujet, comme vous l’avez demandé (mesures précontractuelles prises à
-			votre demande).
+			Vous envoyer le résultat du questionnaire et répondre à votre demande
+			(démarche que vous avez sollicitée).
 		</li>
 		<li>
 			Gérer votre réservation, votre paiement et fixer la date de votre séance
 			(exécution du contrat).
 		</li>
-		<li>Tenir notre comptabilité (obligation légale).</li>
+		<li>
+			Tenir notre comptabilité et conserver la preuve des contrats conclus en
+			ligne (obligations légales).
+		</li>
+		<li>
+			Proposer une prestation en lien avec votre résultat : si vous êtes un
+			professionnel, je peux vous l’adresser par e-mail sur la base de notre
+			intérêt légitime, et vous pouvez vous y opposer à tout moment, simplement,
+			en répondant au message. À un particulier, je n’adresse aucune
+			proposition commerciale sans son accord préalable.
+		</li>
 	</ul>
 	<p>
 		Nous n’envoyons pas de newsletter et nous ne vendons ni ne louons vos
@@ -63,50 +76,87 @@ import { seller } from "../data/seller.mjs";
 	</p>
 
 	<h2>Qui y a accès et où elles sont hébergées</h2>
-	<p>Vos données ne sont lues que par Alexandre Boehler. Elles passent par ces prestataires :</p>
+	<p>
+		J’accède personnellement à vos données. Les prestataires techniques
+		ci-dessous les traitent pour mon compte, selon mes instructions :
+	</p>
 	<ul>
 		<li>
-			<strong>Supabase</strong> : base de données où sont enregistrées les
-			demandes, hébergée à Londres (Royaume-Uni), pays que la Commission
-			européenne reconnaît comme offrant un niveau de protection adéquat.
-		</li>
-		<li>
-			<strong>Telegram</strong> : quand vous répondez au questionnaire, une
-			notification contenant votre prénom, votre e-mail et vos scores
-			m’est envoyée sur cette messagerie.
+			<strong>Supabase</strong> : base de données où sont enregistrés les
+			demandes et réservations, hébergée à Londres (Royaume-Uni), pays que la
+			Commission européenne reconnaît comme offrant un niveau de protection
+			adéquat.
 		</li>
 		<li><strong>Stripe</strong> : paiement des séances.</li>
 		<li><strong>Vercel</strong> : hébergement du site.</li>
+		<li><strong>IONOS</strong> : messagerie de l’adresse contact@senria.app.</li>
+		<li>
+			<strong>HeyGen</strong> : diffusion de la vidéo de présentation de la page
+			formation, seulement si vous acceptez de la lancer.
+		</li>
+		<li>
+			<strong>Telegram</strong> : je reçois une simple alerte « nouveau
+			questionnaire reçu », sans votre nom, votre e-mail ni vos réponses.
+		</li>
+		<li>
+			L’outil de visioconférence convenu avec vous pour la séance, le cas
+			échéant.
+		</li>
 	</ul>
 	<p>
 		Certains de ces prestataires peuvent traiter des données hors de l’Union
-		européenne. Ces transferts sont encadrés par les garanties prévues par le
-		RGPD (décision d’adéquation ou clauses contractuelles types de la
-		Commission européenne).
+		européenne. Vous pouvez obtenir, sur simple demande à{" "}
+		<a href={`mailto:${seller.email}`}>{seller.email}</a>, la liste des pays
+		concernés et les garanties prévues pour chaque prestataire.
 	</p>
 
 	<h2>Durée de conservation</h2>
-	<p>
-		Les données d’un contact sans commande sont conservées 3 ans après notre
-		dernier échange. Les données liées à une commande sont conservées 10 ans,
-		comme l’exigent les obligations comptables.
-	</p>
+	<ul>
+		<li>
+			<strong>Questionnaire sans suite</strong> : 3 ans au plus à compter de la
+			collecte ou de votre dernier contact avec nous, puis suppression.
+		</li>
+		<li>
+			<strong>Clients</strong> : les données nécessaires à l’exécution des
+			prestations sont conservées pendant la relation contractuelle. À son
+			terme, seules les données nécessaires aux obligations légales ou à la
+			preuve sont archivées, avec un accès restreint, pendant la durée
+			applicable. Les autres données sont supprimées ou anonymisées lorsqu’elles
+			ne sont plus nécessaires.
+		</li>
+		<li>
+			<strong>Pièces comptables</strong> : 10 ans à compter de la clôture de
+			l’exercice concerné.
+		</li>
+		<li>
+			<strong>Contrats conclus en ligne avec un consommateur pour 120 € ou
+			plus</strong> (par exemple la séance unique ou le pack) : 10 ans à compter
+			de la livraison de la prestation, comme le prévoit le Code de la
+			consommation.
+		</li>
+	</ul>
 
 	<h2>Vos droits</h2>
 	<p>
-		Vous pouvez accéder à vos données, les faire corriger ou effacer, limiter
-		leur utilisation, vous y opposer ou les récupérer. Écrivez à{" "}
-		<a href={`mailto:${seller.email}`}>{seller.email}</a> : je vous réponds
-		sous un mois. Vous pouvez aussi adresser une réclamation à la CNIL{" "}
+		Vous pouvez accéder à vos données, les faire corriger ou effacer et limiter
+		leur utilisation. Vous pouvez vous opposer à leur utilisation fondée sur
+		notre intérêt légitime, notamment pour la prospection, et récupérer les
+		données fournies pour l’exécution d’un contrat. Écrivez à{" "}
+		<a href={`mailto:${seller.email}`}>{seller.email}</a> : je vous réponds sous
+		un mois. Vous pouvez aussi adresser une réclamation à la CNIL{" "}
 		(<a href="https://www.cnil.fr" rel="noopener">cnil.fr</a>).
 	</p>
 
-	<h2>Cookies</h2>
+	<h2>Cookies et vidéo</h2>
 	<p>
-		Ce site ne dépose aucun cookie de mesure d’audience ni de publicité, et
-		ses polices sont hébergées sur le site lui-même. Deux services extérieurs
-		peuvent déposer leurs propres cookies : HeyGen, qui héberge la vidéo de
-		présentation affichée sur la page formation, et Stripe, sur sa page de
-		paiement.
+		Ce site ne dépose aucun cookie de mesure d’audience ni de publicité, et ses
+		polices sont hébergées sur le site lui-même.
+	</p>
+	<p>
+		Le lecteur HeyGen est désactivé par défaut. Il n’est chargé qu’après votre
+		accord, donné au niveau de la vidéo ; HeyGen peut alors déposer ses propres
+		traceurs. Vous pouvez refuser sans perdre l’accès au reste du site, et
+		retirer votre accord en rechargeant la page. Stripe peut aussi déposer des
+		cookies sur sa propre page de paiement.
 	</p>
 </Layout>

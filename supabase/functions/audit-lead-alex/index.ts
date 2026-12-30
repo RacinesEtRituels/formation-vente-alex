@@ -1,11 +1,12 @@
 // audit-lead-alex — enregistre un lead du quiz de qualification (page /audit),
-// crée/retrouve une fiche CRM, puis notifie le bot Telegram "MonBotJarvis".
+// crée/retrouve une fiche CRM, puis envoie une alerte sans données personnelles
+// au bot Telegram "MonBotJarvis".
 //
 // Flux : page /audit  ──POST JSON──▶  cette fonction
 //   1. valide + insère la ligne dans public.audit_leads (clé service_role)
 //   2. best effort : upsert d'une fiche public.customers (dédup email + activité,
 //      comme formation-lead) et écriture de audit_leads.customer_id
-//   3. best effort : message Telegram
+//   3. best effort : alerte Telegram (aucune donnée personnelle)
 //   Les étapes 2 et 3 n'échouent jamais le flux : le lead audit_leads reste créé.
 //
 // Secrets attendus (Supabase → Edge Functions → Secrets) :
@@ -161,18 +162,9 @@ Deno.serve(async (req) => {
       const token = Deno.env.get("TELEGRAM_BOT_TOKEN");
       const chatId = Deno.env.get("TELEGRAM_CHAT_ID") ?? DEFAULT_CHAT_ID;
       if (token) {
-        const text = [
-          "🎯 Nouveau lead — Quiz Audit",
-          "",
-          `👤 ${prenom || "—"}`,
-          `✉️ ${email}`,
-          `📊 Profil : ${profil}`,
-          "",
-          `• Organisation : ${scoreOrganisation}/12`,
-          `• Système de vente : ${scoreVente}/12`,
-          `• Relances et paiements : ${scoreIa}/12`,
-          `• Total : ${scoreTotal}/36`,
-        ].join("\n");
+        // Données minimales (relecture juridique du 30/12/2026) : ni prénom,
+        // ni e-mail, ni scores sur Telegram. Le détail se lit dans Pilotage360.
+        const text = "🎯 Nouveau questionnaire reçu — détail dans Pilotage360.";
 
         // Délai court : une notification lente ne doit pas faire expirer la
         // fonction après l'enregistrement du lead (la page réessaierait).

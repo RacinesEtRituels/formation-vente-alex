@@ -27,6 +27,12 @@ const emailLink = `mailto:${seller.email}`;
 		réservées sur le site et aux prestations d’automatisation IA dont le devis
 		renvoie à ces conditions.
 	</p>
+	<p>
+		Les stipulations réservées aux clients professionnels s’appliquent aux achats
+		effectués pour les besoins de leur activité professionnelle. Elles ne privent
+		pas les clients des protections impératives dont ils bénéficient, notamment
+		pour certains contrats conclus hors établissement.
+	</p>
 
 	<h2>Article 2 — Coaching commercial</h2>
 	<p>Les séances se déroulent en visio ou, sur demande, en présentiel à Mornant (69440).</p>
@@ -46,10 +52,25 @@ const emailLink = `mailto:${seller.email}`;
 		consommation. Les séances sont à utiliser dans les 12 mois suivant la commande.
 	</p>
 	<p>
-		Une séance peut être reportée sans frais jusqu’à 48 heures avant le
-		rendez-vous. En cas d’annulation par le client moins de 48 heures avant le
-		rendez-vous, seule la séance concernée est due. Ces modalités s’appliquent
-		sous réserve du droit de rétractation et des autres droits légaux du client.
+		Le pack comprend trois séances de 2 h 30 chacune. Sa prestation complète
+		correspond aux trois séances : la première séance ne fait pas perdre le droit
+		de rétractation sur les deux suivantes. La valeur contractuelle de chaque
+		séance du pack est d’un tiers du prix du pack.
+	</p>
+	<p>
+		Le report est gratuit lorsque la demande est reçue au moins 48 heures avant
+		le rendez-vous. En cas d’annulation plus tardive ou d’absence, hors exercice
+		d’un droit légal ou force majeure, une indemnité peut être retenue à hauteur
+		du préjudice effectivement subi, dans la limite du prix de la séance
+		concernée, en tenant compte des frais économisés et d’un éventuel
+		remplacement du créneau. Si le prestataire annule, le client choisit entre un
+		report accepté et le remboursement de la séance ; il conserve ses droits à
+		réparation du préjudice subi dans les conditions légales.
+	</p>
+	<p>
+		L’indisponibilité du prestataire ne peut pas faire perdre au client ses
+		séances à l’échéance des 12 mois : la durée d’utilisation est alors prolongée
+		d’un commun accord, ou les séances non fournies sont remboursées.
 	</p>
 
 	<h2>Article 3 — Diagnostic et automatisation IA</h2>
@@ -65,6 +86,22 @@ const emailLink = `mailto:${seller.email}`;
 		les abonnements et frais d’outils tiers ainsi que le support prévu. Le
 		prestataire commence l’installation après acceptation écrite du devis et, le
 		cas échéant, règlement de l’acompte prévu.
+	</p>
+	<p>
+		Le devis précise le nombre de fiches suivies, le volume de réponses aux avis
+		inclus, les mises à jour comprises, la fréquence du relevé et les délais de
+		traitement. Toute prestation supplémentaire nécessite un accord écrit
+		préalable sur son prix.
+	</p>
+	<p>
+		L’installation de la fiche Google est facturée 290 €. Le suivi, facturé 29 €
+		par mois, débute à la date de mise en service convenue par écrit. Il est
+		souscrit pour une durée indéterminée. Le client peut le résilier par e-mail à{" "}
+		<a href={emailLink}>{seller.email}</a>, avec effet à la fin de la période
+		mensuelle en cours, sans facturation des périodes suivantes. Le prestataire
+		confirme la date de fin par écrit. Il peut mettre fin au suivi moyennant un
+		préavis d’un mois, sous réserve d’un préavis légal plus long applicable à la
+		relation.
 	</p>
 	<p>
 		Pour les clients professionnels, tout retard de paiement à compter du lendemain
@@ -86,7 +123,10 @@ const emailLink = `mailto:${seller.email}`;
 	<p>
 		Pour commencer une prestation payante avant la fin de ce délai, le prestataire
 		recueille la demande expresse du client et sa reconnaissance de la perte du
-		droit de rétractation après exécution complète. Si le client se rétracte
+		droit de rétractation après exécution complète. Sur le site, cette demande
+		se fait par une case distincte, non cochée par défaut. Le paiement seul ne
+		vaut pas demande de commencement anticipé : sans cette demande, la
+		prestation est programmée après l’expiration du délai. Si le client se rétracte
 		après un début d’exécution à sa demande expresse, le montant éventuellement
 		dû correspond à la part du service déjà fournie, dans les conditions de
 		l’article L. 221-25 du Code de la consommation.
@@ -97,12 +137,26 @@ const emailLink = `mailto:${seller.email}`;
 		un autre moyen sans frais pour le client.
 	</p>
 
-	<h2>Article 5 — Exécution des prestations</h2>
+	<h2>Article 5 — Exécution des prestations et responsabilité</h2>
 	<p>
-		Le prestataire réalise la prestation convenue. Les résultats commerciaux et
-		les gains de temps dépendent notamment des outils, des données et de
-		l’utilisation des solutions par le client. Les exemples et estimations
+		Les prestations de conseil et de coaching constituent des obligations de
+		moyens. Aucun chiffre d’affaires, gain de temps, volume de ventes ou
+		classement Google n’est garanti. Le prestataire demeure tenu de fournir les
+		prestations et livrables expressément convenus. Les exemples et estimations
 		sont communiqués à titre indicatif.
+	</p>
+	<p>
+		Les services tiers identifiés au devis sont soumis aux conditions de leurs
+		éditeurs. Le prestataire ne garantit pas leur disponibilité permanente ni le
+		maintien de leurs fonctionnalités. Cette stipulation ne l’exonère pas des
+		conséquences de ses propres manquements, notamment dans le choix, le
+		paramétrage ou l’intégration des solutions relevant de sa mission.
+	</p>
+	<p>
+		Le client fournit les informations, validations et accès nécessaires et
+		reste responsable des décisions commerciales prises sur la base des conseils
+		reçus. Il valide les documents et contenus avant leur utilisation ou leur
+		publication lorsque cette validation est prévue au devis.
 	</p>
 
 	<h2>Article 6 — Réclamations et médiation</h2>
@@ -110,7 +164,7 @@ const emailLink = `mailto:${seller.email}`;
 		Le client peut adresser sa réclamation à <a href={emailLink}>{seller.email}</a>.
 		Après une réclamation écrite restée sans solution, le client consommateur
 		peut saisir gratuitement le Centre de la médiation de la consommation des
-		conciliateurs de justice (CM2C), 49 rue de Ponthieu, 75008 Paris,
+		conciliateurs de justice (CM2C), 49 rue de Ponthieu, 75008 Paris,{" "}
 		<a href="https://www.cm2c.net/declarer-un-litige.php">sur le site de CM2C</a>
 		ou par courrier.
 	</p>

@@ -5,68 +5,108 @@ import { seller } from "../data/seller.mjs";
 
 <Layout title="Politique de confidentialité | Senria Entreprise">
 	<h1>Politique de confidentialité</h1>
+	<p>Dernière mise à jour : 30 décembre 2026</p>
 	<p>
-		Cette politique décrit comment vos données personnelles sont collectées
-		et utilisées lorsque vous utilisez ce site, conformément au Règlement
-		Général sur la Protection des Données (RGPD).
+		Cette politique explique quelles données personnelles ce site recueille,
+		pourquoi, où elles sont conservées et comment exercer vos droits,
+		conformément au Règlement général sur la protection des données (RGPD).
 	</p>
 
 	<h2>Responsable du traitement</h2>
 	<p>
-		Alexandre Boehler, entrepreneur individuel (Senria Entreprise), {seller.address}
-		— contact : <a href="mailto:contact@senria.app"
-			>contact@senria.app</a
-		>
+		Alexandre Boehler, entrepreneur individuel (Senria Entreprise),{" "}
+		{seller.address} — contact :{" "}
+		<a href={`mailto:${seller.email}`}>{seller.email}</a>
 	</p>
 
-	<h2>Données collectées</h2>
+	<h2>Données recueillies</h2>
+	<ul>
+		<li>
+			<strong>Questionnaire « Où perdez-vous du temps ? »</strong> (page
+			<a href="/audit">/audit</a>) : votre prénom, votre adresse e-mail et
+			vos réponses aux questions, avec les scores qui en découlent.
+		</li>
+		<li>
+			<strong>Réservation d’une séance de coaching</strong> (page
+			<a href="/formation-vente">/formation-vente</a>) : votre prénom, votre
+			adresse e-mail, votre téléphone si vous le donnez, la formule choisie et
+			le format souhaité (visio ou présentiel).
+		</li>
+		<li>
+			<strong>Paiement</strong> : il se fait sur la page sécurisée de Stripe.
+			Stripe nous transmet votre nom, votre adresse e-mail et la référence de
+			la commande. Vos données bancaires ne nous sont jamais transmises.
+		</li>
+		<li>
+			<strong>Préparation de votre projet</strong> (page d’accueil) : ce que
+			vous saisissez reste dans votre navigateur. Rien ne nous est envoyé,
+			sauf si vous choisissez de nous l’écrire par e-mail.
+		</li>
+	</ul>
+
+	<h2>Pourquoi nous les utilisons</h2>
+	<ul>
+		<li>
+			Vous envoyer le résultat du questionnaire et vous recontacter une fois à
+			ce sujet, comme vous l’avez demandé (mesures précontractuelles prises à
+			votre demande).
+		</li>
+		<li>
+			Gérer votre réservation, votre paiement et fixer la date de votre séance
+			(exécution du contrat).
+		</li>
+		<li>Tenir notre comptabilité (obligation légale).</li>
+	</ul>
 	<p>
-		Lorsque vous remplissez le formulaire d'inscription, nous collectons :
-		votre prénom, votre adresse email, le module choisi et le format de
-		session souhaité (visio ou présentiel). Lors du paiement, Stripe nous
-		transmet votre nom, votre email et la référence de votre commande (vos
-		données bancaires ne nous sont jamais transmises).
+		Nous n’envoyons pas de newsletter et nous ne vendons ni ne louons vos
+		données.
 	</p>
 
-	<h2>Finalités et base légale</h2>
+	<h2>Qui y a accès et où elles sont hébergées</h2>
+	<p>Vos données ne sont lues que par Alexandre Boehler. Elles passent par ces prestataires :</p>
+	<ul>
+		<li>
+			<strong>Supabase</strong> : base de données où sont enregistrées les
+			demandes, hébergée à Londres (Royaume-Uni), pays que la Commission
+			européenne reconnaît comme offrant un niveau de protection adéquat.
+		</li>
+		<li>
+			<strong>Telegram</strong> : quand vous répondez au questionnaire, une
+			notification contenant votre prénom, votre e-mail et vos scores
+			m’est envoyée sur cette messagerie.
+		</li>
+		<li><strong>Stripe</strong> : paiement des séances.</li>
+		<li><strong>Vercel</strong> : hébergement du site.</li>
+	</ul>
 	<p>
-		Ces données sont utilisées pour : gérer votre inscription et votre
-		commande (exécution du contrat), vous recontacter afin de planifier
-		votre session (exécution du contrat), et assurer nos obligations
-		comptables (obligation légale). Avec votre consentement, votre email
-		peut être utilisé pour vous informer de nos prochaines offres ; vous
-		pouvez retirer ce consentement à tout moment.
-	</p>
-
-	<h2>Destinataires et hébergement des données</h2>
-	<p>
-		Vos données sont enregistrées dans notre outil de gestion sécurisé
-		(base de données Supabase, hébergée dans l'Union européenne / région
-		Europe) et dans Stripe pour le paiement. Elles ne sont ni vendues ni
-		transmises à des tiers à des fins commerciales.
+		Certains de ces prestataires peuvent traiter des données hors de l’Union
+		européenne. Ces transferts sont encadrés par les garanties prévues par le
+		RGPD (décision d’adéquation ou clauses contractuelles types de la
+		Commission européenne).
 	</p>
 
 	<h2>Durée de conservation</h2>
 	<p>
-		Les données des prospects sont conservées 3 ans après le dernier
-		contact. Les données liées aux commandes sont conservées 10 ans
-		conformément aux obligations comptables.
+		Les données d’un contact sans commande sont conservées 3 ans après notre
+		dernier échange. Les données liées à une commande sont conservées 10 ans,
+		comme l’exigent les obligations comptables.
 	</p>
 
 	<h2>Vos droits</h2>
 	<p>
-		Vous disposez d'un droit d'accès, de rectification, d'effacement, de
-		limitation, d'opposition et de portabilité de vos données. Pour
-		l'exercer, écrivez à <a href="mailto:contact@senria.app"
-			>contact@senria.app</a
-		>. Vous pouvez également introduire une réclamation auprès de la CNIL
+		Vous pouvez accéder à vos données, les faire corriger ou effacer, limiter
+		leur utilisation, vous y opposer ou les récupérer. Écrivez à{" "}
+		<a href={`mailto:${seller.email}`}>{seller.email}</a> : je vous réponds
+		sous un mois. Vous pouvez aussi adresser une réclamation à la CNIL{" "}
 		(<a href="https://www.cnil.fr" rel="noopener">cnil.fr</a>).
 	</p>
 
 	<h2>Cookies</h2>
 	<p>
-		Ce site ne dépose pas de cookies de suivi. Seuls des services tiers
-		strictement nécessaires (Google Fonts pour l'affichage, Stripe lors du
-		paiement) peuvent être sollicités.
+		Ce site ne dépose aucun cookie de mesure d’audience ni de publicité, et
+		ses polices sont hébergées sur le site lui-même. Deux services extérieurs
+		peuvent déposer leurs propres cookies : HeyGen, qui héberge la vidéo de
+		présentation affichée sur la page formation, et Stripe, sur sa page de
+		paiement.
 	</p>
 </Layout>

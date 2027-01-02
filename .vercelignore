@@ -1,0 +1,14 @@
+.git
+.vercel
+node_modules
+dist
+.astro
+.env*
+.withdrawal-local-test
+.reviews
+.vscode
+tests
+docs
+supabase/.temp
+supabase/migrations
+supabase/operations

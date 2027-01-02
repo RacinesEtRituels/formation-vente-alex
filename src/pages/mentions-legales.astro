@@ -4,45 +4,38 @@ import { seller } from "../data/seller.mjs";
 ---
 
 <Layout title="Mentions légales | Senria Entreprise">
-	<h1>Mentions légales</h1>
-
-	<h2>Éditeur du site</h2>
-	<p>
-		Le présent site est édité par Alexandre Boehler, sous le nom commercial
-		Senria Entreprise.<br />
-		Statut : entrepreneur individuel (EI)<br />
-		SIREN : {seller.siren} — SIRET du siège : {seller.siret}<br />
-		Adresse : {seller.address}<br />
-		E-mail : <a href={`mailto:${seller.email}`}>{seller.email}</a><br />
-		Directeur de la publication : Alexandre Boehler
-	</p>
-
-	<h2>Hébergement</h2>
-	<p>
-		Le site est hébergé par Vercel Inc., 440 N Barranca Ave #4133, Covina,
-		CA 91723, États-Unis — <a href="https://vercel.com">vercel.com</a>.
-	</p>
-
-	<h2>Propriété intellectuelle</h2>
-	<p>
-		L'ensemble des contenus présents sur ce site (textes, images, logo,
-		supports de formation) est protégé par le droit de la propriété
-		intellectuelle. Toute reproduction, représentation ou diffusion, totale
-		ou partielle, sans autorisation écrite préalable est interdite.
-	</p>
-
-	<h2>Données personnelles</h2>
-	<p>
-		Les modalités de traitement de vos données personnelles sont détaillées
-		dans notre <a href="/politique-de-confidentialite"
-			>politique de confidentialité</a
-		>.
-	</p>
-
-	<h2>Paiement</h2>
-	<p>
-		Les paiements sont traités de manière sécurisée par Stripe Payments
-		Europe, Ltd. Aucune donnée bancaire n'est collectée ni conservée par ce
-		site.
-	</p>
+  <h1>Mentions légales</h1>
+  <p>Dernière mise à jour : 2 janvier 2027.</p>
+  <h2>ÉDITEUR</h2>
+  <p>Le site <a href="https://entreprise.senria.app">https://entreprise.senria.app</a> est édité par {seller.legalName}, entrepreneur individuel (EI).<br />
+    Nom commercial : Senria Entreprise.<br />
+    Adresse : {seller.address}.<br />
+    SIREN : {seller.siren}. SIRET : {seller.siret}.<br />
+    Immatriculation : {seller.siren} RCS Vienne.<br />
+    E-mail : <a href={`mailto:${seller.email}`}>{seller.email}</a>.<br />
+    Téléphone : {seller.phone}.</p>
+  <p>Le prestataire bénéficie de la franchise en base de TVA : {seller.vatNotice}.</p>
+  <h2>DIRECTEUR DE LA PUBLICATION</h2>
+  <p>{seller.legalName}.</p>
+  <h2>HÉBERGEMENT</h2>
+  <p>Vercel Inc.<br />
+    440 N Barranca Ave #4133, Covina, CA 91723, États-Unis.<br />
+    Téléphone publié par Vercel : +1 559 288 7060.<br />
+    Site : <a href="https://vercel.com">https://vercel.com</a>.</p>
+  <h2>PROPRIÉTÉ INTELLECTUELLE</h2>
+  <p>Les textes, visuels, logos et autres éléments du site restent soumis aux droits de leurs titulaires respectifs. Leur reproduction, représentation ou exploitation nécessite l’autorisation requise, sauf lorsqu’elle est permise par la loi ou par une licence applicable.</p>
+  <p>Les droits d’utilisation des documents remis aux clients sont précisés dans les CGV.</p>
+  <h2>PAIEMENT</h2>
+  <p>Les paiements en ligne sont traités par Stripe. Senria Entreprise reçoit les informations nécessaires au suivi des commandes et des règlements, sans accéder au numéro complet de la carte bancaire ni à son cryptogramme.</p>
+  <h2>DONNÉES PERSONNELLES ET TRACEURS</h2>
+  <p>Les traitements, destinataires, durées de conservation, droits et services tiers sont présentés dans la politique de confidentialité :<br />
+    <a href="/politique-de-confidentialite">https://entreprise.senria.app/politique-de-confidentialite</a>.</p>
+  <h2>VENTE ET MÉDIATION</h2>
+  <p>Les CGV sont accessibles à l’adresse :<br />
+    <a href="/cgv">https://entreprise.senria.app/cgv</a>.</p>
+  <p>Pour les litiges de consommation, après réclamation écrite préalable au prestataire, le médiateur est le Centre de la Médiation de la Consommation de Conciliateurs de Justice — CM2C, 49 rue de Ponthieu, 75008 Paris : <a href="https://www.cm2c.net">https://www.cm2c.net</a>.</p>
 </Layout>
+
+<style>
+  p, li { overflow-wrap: anywhere; }
+</style>

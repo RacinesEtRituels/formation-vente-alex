@@ -1,0 +1,109 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { seller } from '../data/seller.mjs';
+
+export const prerender = false;
+Astro.response.headers.set('Cache-Control', 'no-store');
+Astro.response.headers.set('Referrer-Policy', 'no-referrer');
+const endpoint = import.meta.env.DEV && import.meta.env.PUBLIC_WITHDRAWAL_ENDPOINT
+  ? import.meta.env.PUBLIC_WITHDRAWAL_ENDPOINT : '/api/retractation';
+const localTest = import.meta.env.DEV && import.meta.env.PUBLIC_WITHDRAWAL_LOCAL_TEST === 'true';
+---
+
+<Layout title="Rétractation | Senria Entreprise" description="Notifiez votre rétractation à Senria Entreprise et conservez votre accusé de réception.">
+  <div class="withdrawal-page" data-withdrawal-endpoint={endpoint}>
+    {localTest && <p class="test-notice">Version de test locale — données fictives et accusés capturés localement.</p>}
+    <div class="withdrawal-intro">
+      <h1>Renoncer au contrat ici</h1>
+      <p>Ce formulaire permet de notifier votre rétractation d’un contrat conclu avec Senria Entreprise. Vous pourrez relire votre déclaration avant de la confirmer.</p>
+      <p>Aucun compte ni motif de rétractation n’est demandé. Les autres modalités figurent dans les <a href="/cgv">conditions générales de vente</a>.</p>
+    </div>
+
+    <section id="withdrawal-entry" aria-labelledby="withdrawal-entry-title" hidden>
+      <h2 id="withdrawal-entry-title" tabindex="-1">1. Votre déclaration</h2>
+      <form id="withdrawal-form" method="post" action="/retractation">
+        <div class="name-fields">
+          <label>Prénom<input name="firstName" id="withdrawal-first-name" autocomplete="given-name" required maxlength="120" /></label>
+          <label>Nom<input name="lastName" id="withdrawal-last-name" autocomplete="family-name" required maxlength="120" /></label>
+        </div>
+        <label>Adresse e-mail pour recevoir l’accusé de réception
+          <input name="email" id="withdrawal-email" type="email" inputmode="email" autocomplete="email" required maxlength="254" />
+        </label>
+        <label>Contrat ou prestation concerné(e)
+          <textarea name="contractDetails" id="withdrawal-contract" rows="5" required maxlength="2000" aria-describedby="contract-help"></textarea>
+        </label>
+        <p id="contract-help" class="help">Indiquez la référence de commande si vous la connaissez, ou la prestation et sa date d’achat, pour permettre d’identifier le contrat.</p>
+        <p class="help">Ces informations servent au traitement de votre rétractation, à l’envoi de son accusé et à la preuve de votre démarche. <a href="/politique-de-confidentialite" target="_blank" rel="noopener">Protection de vos données</a>.</p>
+        <button type="submit">Relire ma déclaration</button>
+      </form>
+    </section>
+
+    <section id="withdrawal-review" aria-labelledby="withdrawal-review-title" hidden>
+      <h2 id="withdrawal-review-title" tabindex="-1">2. Relire et confirmer</h2>
+      <p>Je vous notifie ma décision de me rétracter du contrat identifié ci-dessous.</p>
+      <dl>
+        <dt>Prénom et nom</dt><dd id="review-name"></dd>
+        <dt>Accusé de réception adressé à</dt><dd id="review-email"></dd>
+        <dt>Contrat concerné</dt><dd id="review-contract" class="multiline"></dd>
+      </dl>
+      <p>La confirmation transmettra votre déclaration à Senria Entreprise. Un accusé daté sera disponible et vous sera adressé par e-mail, avec une copie au prestataire.</p>
+      <div id="withdrawal-error" class="error" role="alert" tabindex="-1" hidden></div>
+      <div class="actions">
+        <button id="withdrawal-confirm" type="button">Confirmer la rétractation</button>
+        <button id="withdrawal-edit" class="secondary" type="button">Modifier ma déclaration</button>
+      </div>
+    </section>
+
+    <section id="withdrawal-success" aria-labelledby="withdrawal-success-title" hidden>
+      <h2 id="withdrawal-success-title" tabindex="-1">Votre déclaration est enregistrée</h2>
+      <p id="withdrawal-delivery-status" role="status"></p>
+      <p>Conservez votre accusé de réception. Il constate votre démarche, sans déclencher de remboursement automatique.</p>
+      <div class="actions receipt-actions">
+        <a id="withdrawal-download" class="button" download>Télécharger l’accusé de réception</a>
+        <button id="withdrawal-print" type="button" class="secondary">Imprimer l’accusé</button>
+      </div>
+      <pre id="withdrawal-receipt" class="receipt"></pre>
+    </section>
+
+    <p class="contact-help">Vous pouvez aussi notifier votre rétractation à <a href={`mailto:${seller.email}`}>{seller.email}</a> ou par courrier à {seller.name} — Senria Entreprise, {seller.address}.</p>
+    <noscript><p class="error">Ce parcours nécessite JavaScript. Vous pouvez également transmettre votre déclaration par e-mail ou courrier aux coordonnées ci-dessus.</p></noscript>
+  </div>
+  <script>import '../scripts/retractation';</script>
+</Layout>
+
+<style>
+  .withdrawal-page { padding-bottom: 2rem; }
+  section { border: 1px solid #354460; border-radius: 14px; padding: 1.5rem; margin-top: 1.7rem; }
+  section h2 { margin-top: 0; }
+  label { display: block; margin-top: 1.1rem; font-weight: 600; }
+  input, textarea { box-sizing: border-box; display: block; width: 100%; margin-top: 0.45rem; border: 1px solid #7d8ba5; border-radius: 8px; padding: 0.8rem; color: #f0f3ff; background: #101b2c; font: inherit; }
+  textarea { resize: vertical; }
+  input:focus-visible, textarea:focus-visible, button:focus-visible, a.button:focus-visible { outline: 3px solid #23d9ff; outline-offset: 3px; }
+  .name-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .help, .contact-help { font-size: 0.92rem; color: #bac6dc; }
+  .contact-help { margin-top: 2rem; }
+  button, .button { display: inline-block; font: inherit; font-weight: 700; color: #070b16; background: #8fb0ff; border: 1px solid #8fb0ff; border-radius: 9px; padding: 0.8rem 1rem; cursor: pointer; text-decoration: none; text-align: center; }
+  a.button { color: #070b16; }
+  button.secondary { background: transparent; color: #f0f3ff; border-color: #7d8ba5; }
+  button:disabled { opacity: 0.65; cursor: wait; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 1.4rem; }
+  dt { font-weight: 700; margin-top: 1rem; }
+  dd { margin: 0.25rem 0 0; overflow-wrap: anywhere; }
+  .multiline, .receipt { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .receipt { font: inherit; font-size: 0.88rem; background: #101b2c; border-radius: 8px; padding: 1rem; }
+  .error { border-left: 4px solid #ff9a9a; background: #361c29; padding: 1rem; margin-top: 1rem; color: #fff; }
+  .test-notice { padding: 0.8rem; background: #352c13; color: #fff1bd; border: 1px solid #cfa44a; }
+  [hidden] { display: none !important; }
+  @media (max-width: 550px) {
+    .name-fields { grid-template-columns: 1fr; gap: 0; }
+    section { padding: 1rem; }
+    .actions > * { box-sizing: border-box; width: 100%; }
+  }
+  @media print {
+    :global(body) { color: #000 !important; background: #fff !important; }
+    :global(.top-nav), :global(.site-footer), .withdrawal-intro, .contact-help, .receipt-actions, .test-notice { display: none !important; }
+    section { padding: 0; border: none; }
+    .receipt { color: #000; background: #fff; padding: 0; }
+    #withdrawal-success h2, #withdrawal-success p { color: #000 !important; }
+  }
+</style>

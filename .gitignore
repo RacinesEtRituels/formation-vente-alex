@@ -7,6 +7,10 @@ dist/
 # dependencies
 node_modules/
 
+# essais fictifs de rétractation
+.withdrawal-local-test/
+supabase/.temp/
+
 # logs
 npm-debug.log*
 yarn-debug.log*

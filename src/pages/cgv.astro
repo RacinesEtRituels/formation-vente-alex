@@ -2,190 +2,177 @@
 import Layout from "../layouts/Layout.astro";
 import { seller } from "../data/seller.mjs";
 import { chargerOffres, montant } from "../data/offres";
-
 export const prerender = false;
-
-const { coachingOffers } = await chargerOffres(Astro.response);
-const emailLink = `mailto:${seller.email}`;
+const { coachingOffers, artisanOffers } = await chargerOffres(Astro.response);
+const prix = {
+  decouverte: montant(coachingOffers.find(o => o.slug === "decouverte")!.price),
+  seance: montant(coachingOffers.find(o => o.slug === "seance-unique")!.price),
+  pack: montant(coachingOffers.find(o => o.slug === "pack-3-seances")!.price),
+  installation: montant(artisanOffers.find(o => o.slug === "devis-du-camion")!.setup),
+  google: montant(artisanOffers.find(o => o.slug === "avis-google")!.setup),
+  mensuelGoogle: montant(artisanOffers.find(o => o.slug === "avis-google")!.monthly),
+  facturation: montant(artisanOffers.find(o => o.slug === "facture-electronique")!.setup),
+};
 ---
 
 <Layout title="Conditions générales de vente | Senria Entreprise">
-	<h1>Conditions générales de vente</h1>
-	<p>Version du 30 décembre 2026</p>
-
-	<h2>Article 1 — Prestataire et champ d’application</h2>
-	<p>
-		Les prestations de Senria Entreprise sont proposées par {seller.name},
-		établi au {seller.address}. SIREN {seller.siren}. SIRET du siège {seller.siret}.
-	</p>
-	<p>
-		Pour toute question ou réclamation, contactez le prestataire par e-mail à{" "}
-		<a href={emailLink}>{seller.email}</a>.
-	</p>
-	<p>
-		Ces conditions s’appliquent aux séances individuelles de coaching commercial
-		réservées sur le site et aux prestations d’automatisation IA dont le devis
-		renvoie à ces conditions.
-	</p>
-	<p>
-		Les stipulations réservées aux clients professionnels s’appliquent aux achats
-		effectués pour les besoins de leur activité professionnelle. Elles ne privent
-		pas les clients des protections impératives dont ils bénéficient, notamment
-		pour certains contrats conclus hors établissement.
-	</p>
-
-	<h2>Article 2 — Coaching commercial</h2>
-	<p>Les séances se déroulent en visio ou, sur demande, en présentiel à Mornant (69440).</p>
-	<ul>
-		{coachingOffers.map((offer) => <li>{offer.title} · {offer.duration} · {montant(offer.price)} €</li>)}
-	</ul>
-	<p>
-		Les prix sont exprimés en euros. {seller.vatNotice}.
-		Le prix est celui affiché au moment de la commande. Le règlement intégral
-		s’effectue en ligne via Stripe et la commande est confirmée par e-mail.
-	</p>
-	<p>
-		Le prestataire contacte le client sous 24 heures ouvrées après le paiement
-		pour fixer la date. Pour le client consommateur, à défaut de date ou de délai
-		convenu, la prestation est fournie au plus tard dans les 30 jours suivant la
-		conclusion du contrat, conformément à l’article L. 216-1 du Code de la
-		consommation. Les séances sont à utiliser dans les 12 mois suivant la commande.
-	</p>
-	<p>
-		Le pack comprend trois séances de 2 h 30 chacune. Sa prestation complète
-		correspond aux trois séances : la première séance ne fait pas perdre le droit
-		de rétractation sur les deux suivantes. La valeur contractuelle de chaque
-		séance du pack est d’un tiers du prix du pack.
-	</p>
-	<p>
-		Le report est gratuit lorsque la demande est reçue au moins 48 heures avant
-		le rendez-vous. En cas d’annulation plus tardive ou d’absence, hors exercice
-		d’un droit légal ou force majeure, une indemnité peut être retenue à hauteur
-		du préjudice effectivement subi, dans la limite du prix de la séance
-		concernée, en tenant compte des frais économisés et d’un éventuel
-		remplacement du créneau. Si le prestataire annule, le client choisit entre un
-		report accepté et le remboursement de la séance ; il conserve ses droits à
-		réparation du préjudice subi dans les conditions légales.
-	</p>
-	<p>
-		L’indisponibilité du prestataire ne peut pas faire perdre au client ses
-		séances à l’échéance des 12 mois : la durée d’utilisation est alors prolongée
-		d’un commun accord, ou les séances non fournies sont remboursées.
-	</p>
-
-	<h2>Article 3 — Diagnostic et automatisation IA</h2>
-	<p>
-		La demande de diagnostic par e-mail ouvre un échange sur les besoins du client.
-		Avant tout engagement, le prestataire indique le contenu, le prix et les
-		modalités du diagnostic. La commande et le début du diagnostic supposent
-		l’accord écrit du client sur cette proposition.
-	</p>
-	<p>
-		Pour une installation, le devis précise le périmètre, les livrables, les
-		délais, le prix et les modalités de règlement. Il indique, le cas échéant,
-		les abonnements et frais d’outils tiers ainsi que le support prévu. Le
-		prestataire commence l’installation après acceptation écrite du devis et, le
-		cas échéant, règlement de l’acompte prévu.
-	</p>
-	<p>
-		Le devis précise le nombre de fiches suivies, le volume de réponses aux avis
-		inclus, les mises à jour comprises, la fréquence du relevé et les délais de
-		traitement. Toute prestation supplémentaire nécessite un accord écrit
-		préalable sur son prix.
-	</p>
-	<p>
-		L’installation de la fiche Google est facturée 290 €. Le suivi, facturé 29 €
-		par mois, débute à la date de mise en service convenue par écrit. Il est
-		souscrit pour une durée indéterminée. Le client peut le résilier par e-mail à{" "}
-		<a href={emailLink}>{seller.email}</a>, avec effet à la fin de la période
-		mensuelle en cours, sans facturation des périodes suivantes. Le prestataire
-		confirme la date de fin par écrit. Il peut mettre fin au suivi moyennant un
-		préavis d’un mois, sous réserve d’un préavis légal plus long applicable à la
-		relation.
-	</p>
-	<p>
-		Pour les clients professionnels, tout retard de paiement à compter du lendemain
-		de l’échéance indiquée sur la facture entraîne, sans rappel, des pénalités au
-		taux de refinancement de la Banque centrale européenne majoré de dix points
-		de pourcentage et une indemnité forfaitaire de 40 € pour frais de
-		recouvrement, conformément aux articles L. 441-10 et D. 441-5 du Code de
-		commerce. Aucun escompte pour paiement anticipé, sauf indication prévue au devis.
-	</p>
-
-	<h2>Article 4 — Droit de rétractation du consommateur</h2>
-	<p>
-		Pour un contrat conclu à distance, le client consommateur peut se rétracter
-		sans motif dans les 14 jours suivant la conclusion du contrat. Il peut utiliser
-		le <a href="#modele-retractation">modèle ci-dessous</a> ou adresser une
-		déclaration claire par e-mail à <a href={emailLink}>{seller.email}</a> ou par
-		courrier à l’adresse du prestataire.
-	</p>
-	<p>
-		Pour commencer une prestation payante avant la fin de ce délai, le prestataire
-		recueille la demande expresse du client et sa reconnaissance de la perte du
-		droit de rétractation après exécution complète. Sur le site, cette demande
-		se fait par une case distincte, non cochée par défaut. Le paiement seul ne
-		vaut pas demande de commencement anticipé : sans cette demande, la
-		prestation est programmée après l’expiration du délai. Si le client se rétracte
-		après un début d’exécution à sa demande expresse, le montant éventuellement
-		dû correspond à la part du service déjà fournie, dans les conditions de
-		l’article L. 221-25 du Code de la consommation.
-	</p>
-	<p>
-		Le remboursement intervient au plus tard 14 jours après réception de la
-		demande, par le moyen de paiement utilisé à l’achat sauf accord exprès sur
-		un autre moyen sans frais pour le client.
-	</p>
-
-	<h2>Article 5 — Exécution des prestations et responsabilité</h2>
-	<p>
-		Les prestations de conseil et de coaching constituent des obligations de
-		moyens. Aucun chiffre d’affaires, gain de temps, volume de ventes ou
-		classement Google n’est garanti. Le prestataire demeure tenu de fournir les
-		prestations et livrables expressément convenus. Les exemples et estimations
-		sont communiqués à titre indicatif.
-	</p>
-	<p>
-		Les services tiers identifiés au devis sont soumis aux conditions de leurs
-		éditeurs. Le prestataire ne garantit pas leur disponibilité permanente ni le
-		maintien de leurs fonctionnalités. Cette stipulation ne l’exonère pas des
-		conséquences de ses propres manquements, notamment dans le choix, le
-		paramétrage ou l’intégration des solutions relevant de sa mission.
-	</p>
-	<p>
-		Le client fournit les informations, validations et accès nécessaires et
-		reste responsable des décisions commerciales prises sur la base des conseils
-		reçus. Il valide les documents et contenus avant leur utilisation ou leur
-		publication lorsque cette validation est prévue au devis.
-	</p>
-
-	<h2>Article 6 — Réclamations et médiation</h2>
-	<p>
-		Le client peut adresser sa réclamation à <a href={emailLink}>{seller.email}</a>.
-		Après une réclamation écrite restée sans solution, le client consommateur
-		peut saisir gratuitement le Centre de la médiation de la consommation des
-		conciliateurs de justice (CM2C), 49 rue de Ponthieu, 75008 Paris,{" "}
-		<a href="https://www.cm2c.net/declarer-un-litige.php">sur le site de CM2C</a>
-		ou par courrier.
-	</p>
-	<p>
-		Le droit français s’applique, sous réserve des protections impératives
-		dont bénéficie le client consommateur. À défaut d’accord amiable, le litige
-		relève des juridictions compétentes selon les règles applicables.
-	</p>
-
-	<h2 id="modele-retractation">Modèle de formulaire de rétractation</h2>
-	<p>Complétez et envoyez ce modèle si vous souhaitez vous rétracter.</p>
-	<p>
-		Destinataire — {seller.name}, {seller.address}
-		(<a href={emailLink}>{seller.email}</a>).
-	</p>
-	<p>Je vous informe que je me rétracte du contrat relatif à la prestation suivante.</p>
-	<ul>
-		<li>Prestation et référence de commande</li>
-		<li>Date de commande</li>
-		<li>Nom et adresse du ou des consommateurs</li>
-		<li>Date de la demande</li>
-		<li>Signature, uniquement si vous envoyez ce formulaire sur papier</li>
-	</ul>
+  <h1>Conditions générales de vente</h1>
+  <p>Version du 2 janvier 2027</p>
+  <h2>ARTICLE 1 — PRESTATAIRE ET CHAMP D’APPLICATION</h2>
+  <p>{seller.legalName}, entrepreneur individuel (EI), exerce sous le nom commercial Senria Entreprise.<br />
+    Adresse : {seller.address}.<br />
+    SIREN : {seller.siren}. SIRET : {seller.siret}.<br />
+    Immatriculation : {seller.siren} RCS Vienne.<br />
+    E-mail : <a href={`mailto:${seller.email}`}>{seller.email}</a>. Téléphone : {seller.phone}.<br />
+    Site : <a href="https://entreprise.senria.app">https://entreprise.senria.app</a>.</p>
+  <p>Les présentes conditions s’appliquent aux séances de coaching commercial et aux prestations numériques dont le devis ou la commande y fait référence.</p>
+  <p>Le coaching peut être acheté par un professionnel ou un consommateur. Les prestations numériques de l’article 4 sont destinées aux professionnels. La qualité du client dépend de la finalité réelle de son achat. Les règles impératives protégeant les consommateurs ou les non-professionnels demeurent applicables lorsque leurs conditions sont réunies.</p>
+  <p>Les conditions particulières expressément convenues dans un devis précisent la mission et prévalent en cas de contradiction, sans pouvoir écarter une règle légale impérative.</p>
+  <p>Dans les présentes conditions, les jours ouvrés sont les jours du lundi au vendredi, hors jours fériés en France métropolitaine.</p>
+  <h2>ARTICLE 2 — PRIX ET FORMATION DU CONTRAT</h2>
+  <p>Les prix sont exprimés en euros et correspondent au montant net à payer. Le prestataire bénéficie de la franchise en base de TVA : {seller.vatNotice}.</p>
+  <p>Le prix applicable est celui présenté et accepté au moment de la commande. Tout supplément, déplacement facturé, option ou abonnement tiers doit être annoncé et accepté avant engagement.</p>
+  <p>En ligne, le client vérifie sa commande, peut corriger ses informations, accepte les CGV et procède au paiement. Le bouton de validation indique clairement l’obligation de paiement. Une confirmation est envoyée par e-mail avec le récapitulatif, les CGV applicables et les informations relatives à la rétractation lorsque ce droit existe.</p>
+  <p>Pour une prestation sur devis, le contrat est conclu par l’acceptation écrite du devis et des CGV communiquées avant acceptation. Le devis précise le périmètre, les livrables, le calendrier, le prix, les frais tiers et les modalités de règlement. Le début de l’installation intervient selon les conditions ainsi acceptées.</p>
+  <p>Une demande de renseignement, de démonstration ou de devis n’engage pas le client à acheter. Tout diagnostic payant fait l’objet d’une proposition indiquant son contenu, son prix et ses modalités, à accepter avant son commencement.</p>
+  <h2>ARTICLE 3 — COACHING COMMERCIAL</h2>
+  <h3>3.1. Formules et contenu</h3>
+  <ul>
+    <li>Découverte : une séance d’une heure, {prix.decouverte} €.</li>
+    <li>Séance individuelle : une séance de deux heures trente, {prix.seance} €.</li>
+    <li>Pack : trois séances de deux heures trente chacune, soit sept heures trente au total, {prix.pack} €.</li>
+  </ul>
+  <p>La découverte sert à faire le point sur les besoins. Elle ne comprend pas la réalisation du plan commercial prévu dans les autres formules.</p>
+  <p>La séance à {prix.seance} € et le pack à {prix.pack} € comprennent la construction d’un plan commercial écrit, personnalisé et utilisable par le client. Selon ses besoins, il porte notamment sur la prospection, le suivi des clients, le script de vente, les relances et les difficultés rencontrées dans la vente.</p>
+  <p>L’accompagnement part de situations réelles et peut comprendre des exercices adaptés. Un bilan des progrès et des points restant à travailler est réalisé avec le client. Aucun diplôme ni certification n’est délivré.</p>
+  <p>Les ajustements du plan sont compris dans les séances achetées. Un accompagnement supplémentaire après leur réalisation nécessite une nouvelle réservation.</p>
+  <h3>3.2. Déroulement et documents</h3>
+  <p>Les séances se déroulent en visioconférence sur Google Meet ou, sur demande et après accord, en présentiel à Mornant, 69440.</p>
+  <p>En présentiel, le plan est principalement construit sur papier. Pour les séances en visioconférence comprenant un plan commercial, le document est envoyé en PDF par e-mail au plus tard le jour ouvré suivant chaque séance.</p>
+  <p>Le client doit disposer du matériel et de la connexion nécessaires à une séance à distance. En cas de difficulté technique, les parties recherchent une solution adaptée en tenant compte de son origine.</p>
+  <h3>3.3. Paiement et programmation</h3>
+  <p>Le coaching est réglé intégralement en ligne par Stripe. Le prestataire prend contact avec le client au plus tard le jour ouvré suivant le paiement pour convenir du rendez-vous.</p>
+  <p>Les dates ou le calendrier d’exécution sont convenus avec le client. Pour un consommateur, à défaut de date ou de délai convenu, la prestation est exécutée au plus tard trente jours après la conclusion du contrat.</p>
+  <p>Les séances doivent être programmées et réalisées dans les douze mois suivant la commande. Une indisponibilité imputable au prestataire entraîne une prolongation adaptée ou le remboursement des séances qu’il ne peut assurer. L’expiration du délai ne permet pas de conserver automatiquement des sommes sans tenir compte des prestations réalisées et du préjudice réellement subi.</p>
+  <h3>3.4. Report et annulation</h3>
+  <p>Une séance peut être reportée sans frais si la demande parvient au prestataire au moins quarante-huit heures avant le rendez-vous.</p>
+  <p>En cas d’annulation ou d’absence du client moins de quarante-huit heures avant le rendez-vous, une indemnité peut être demandée à hauteur du préjudice réellement subi et justifiable, sans dépasser le prix de la séance concernée. Les frais économisés et la possibilité de réattribuer le créneau sont pris en compte.</p>
+  <p>Dans le pack, chaque séance représente un tiers du prix total. Une annulation ne conduit pas à recalculer rétroactivement les séances réalisées au tarif individuel de {prix.seance} €.</p>
+  <p>En cas d’annulation définitive, le décompte distingue les prestations réalisées, l’éventuelle indemnité justifiée et les sommes restant à rembourser.</p>
+  <p>Si le prestataire annule une séance, le client peut accepter une nouvelle date ou obtenir le remboursement de la séance concernée, sans préjudice de ses autres droits légaux.</p>
+  <p>Ces règles ne limitent ni le droit de rétractation applicable, ni les conséquences légales d’un manquement ou d’un cas de force majeure.</p>
+  <h3>3.5. Enregistrement audio facultatif</h3>
+  <p>Un enregistrement audio peut être proposé pour préparer le plan commercial et le bilan. Il nécessite un accord spécifique préalable, distinct de l’acceptation des CGV.</p>
+  <p>Le client peut refuser ou demander l’arrêt de l’enregistrement. La séance est alors assurée avec une prise de notes manuelle, sans supplément ni dégradation de la prestation. Les traitements et suppressions sont décrits dans la politique de confidentialité.</p>
+  <h2>ARTICLE 4 — PRESTATIONS NUMÉRIQUES POUR LES PROFESSIONNELS</h2>
+  <p>Le contenu exact de chaque mission est défini au devis. Toute extension nécessite un accord écrit préalable précisant son prix et ses conséquences sur le calendrier.</p>
+  <h3>4.1. Devis, factures et relances — {prix.installation} €</h3>
+  <p>La prestation comprend l’installation et le paramétrage convenus au devis, ainsi que trente jours calendaires de suivi à compter de la mise en service confirmée par écrit.</p>
+  <p>Le logiciel tiers de devis ou de facturation est souscrit et payé directement par le client auprès de son éditeur. Son coût est distinct et annoncé avant engagement.</p>
+  <p>Les devis et factures doivent être validés par le client avant leur envoi. Les relances de devis sans réponse et de factures impayées peuvent être automatisées selon des règles définies avec le client et consignées avant activation.</p>
+  <p>Le suivi inclus est assuré :</p>
+  <ul>
+    <li>par e-mail et téléphone ;</li>
+    <li>du lundi au vendredi de 14 h à 18 h, heure de Paris, hors jours fériés ;</li>
+    <li>avec une première réponse sous deux jours ouvrés ;</li>
+    <li>dans la limite de deux heures d’accompagnement au total pendant les trente jours.</li>
+  </ul>
+  <p>Le délai de première réponse ne constitue pas un délai garanti de résolution. La correction des erreurs d’installation imputables au prestataire n’est pas décomptée des deux heures. La fin du suivi inclus n’éteint pas les obligations légales ou contractuelles du prestataire concernant sa propre prestation.</p>
+  <p>Les nouvelles fonctionnalités, modifications de périmètre et interventions supplémentaires nécessitent un accord tarifaire préalable.</p>
+  <h3>4.2. Fiche Google et avis — {prix.google} € d’installation, puis {prix.mensuelGoogle} € par mois</h3>
+  <p>L’installation et le suivi concernent une seule fiche Google par client.</p>
+  <p>L’abonnement mensuel comprend :</p>
+  <ul>
+    <li>jusqu’à dix réponses aux avis ;</li>
+    <li>une intervention sur les horaires, coordonnées ou services de la fiche ;</li>
+    <li>un relevé mensuel par e-mail indiquant le nombre d’avis reçus, les réponses réalisées, la note moyenne et les mises à jour effectuées.</li>
+  </ul>
+  <p>La création de publications et de visuels n’est pas comprise.</p>
+  <p>Les réponses aux avis positifs utilisent des modèles approuvés à l’avance par le client. Une réponse à un avis négatif ou sensible est soumise à son approbation avant publication.</p>
+  <p>Les interventions sont effectuées sous deux jours ouvrés après réception des informations et validations nécessaires, sous réserve des délais de traitement propres à Google.</p>
+  <p>Les prestations mensuelles non utilisées ne sont pas reportées. Tout dépassement nécessite l’accord préalable du client.</p>
+  <p>Aucun volume d’avis, suppression d’avis, classement, visibilité ou résultat commercial déterminé n’est garanti.</p>
+  <h3>4.3. Passage à la facturation électronique — {prix.facturation} €</h3>
+  <p>La prestation consiste en un accompagnement dont les opérations et livrables sont précisés au devis.</p>
+  <p>Senria Entreprise n’agit ni comme expert-comptable ni comme plateforme agréée de facturation électronique. Les abonnements et services tiers nécessaires sont distincts et annoncés avant engagement. Le prestataire reste responsable de la bonne exécution des opérations qu’il a expressément acceptées.</p>
+  <h2>ARTICLE 5 — DURÉE ET RÉSILIATION DE L’ABONNEMENT GOOGLE</h2>
+  <p>L’abonnement commence à la date d’activation confirmée au client. Il est conclu pour une durée indéterminée, sans engagement annuel, par périodes mensuelles à compter de cette date.</p>
+  <p>Les frais d’installation de {prix.google} € sont distincts des mensualités de {prix.mensuelGoogle} €. Les échéances et le mode de paiement figurent au devis.</p>
+  <p>Le client peut résilier à tout moment par e-mail à <a href={`mailto:${seller.email}`}>{seller.email}</a>. La résiliation prend effet à la fin de la période mensuelle en cours au moment de la réception de sa demande. Aucune nouvelle mensualité n’est due ensuite. Le prestataire confirme la date de fin par e-mail. Aucun frais de résiliation n’est appliqué.</p>
+  <p>Le prestataire peut résilier avec un préavis écrit d’au moins un mois, sous réserve d’un préavis légalement nécessaire plus long.</p>
+  <p>Les prix et le périmètre ne sont pas modifiés unilatéralement en cours de contrat. Une évolution nécessite l’accord du client.</p>
+  <p>Ces modalités ne font pas obstacle à une résiliation pour manquement, à un droit légal de rétractation ou à un remboursement légalement dû.</p>
+  <p>Le client conserve ses comptes et ses droits d’administration en fin de mission. Les accès du prestataire sont retirés et les données confiées sont restituées ou supprimées selon les obligations applicables.</p>
+  <h2>ARTICLE 6 — COOPÉRATION, LIVRAISON ET OUTILS TIERS</h2>
+  <p>Le client fournit les informations, accès, autorisations et validations nécessaires. Il reste responsable de l’exactitude des informations commerciales qu’il transmet et valide. Le prestataire est responsable de ses conseils, paramétrages et opérations dans le périmètre accepté.</p>
+  <p>Les comptes professionnels sont, lorsque le service le permet, ouverts ou maintenus au nom du client. Les accès sont limités aux besoins de la mission.</p>
+  <p>La mise en service et les vérifications prévues au devis sont réalisées avec le client. Une validation ne prive pas celui-ci de ses droits concernant un défaut non apparent ou un manquement du prestataire.</p>
+  <p>Un retard d’information ou de validation peut entraîner un ajustement raisonnable du calendrier, communiqué au client.</p>
+  <p>Les outils tiers restent soumis aux conditions de leurs éditeurs. Une indisponibilité, modification ou restriction est examinée selon sa cause et son effet sur la mission. Le prestataire informe le client et propose, si nécessaire, une adaptation à accepter avant toute facturation supplémentaire.</p>
+  <h2>ARTICLE 7 — PAIEMENT DES PRESTATIONS PROFESSIONNELLES</h2>
+  <p>Les échéances figurent au devis et sur les factures, dans les limites légales.</p>
+  <p>Pour les professionnels, un retard entraîne, à compter du lendemain de l’échéance et sans rappel :</p>
+  <ul>
+    <li>des pénalités au taux de l’opération de refinancement la plus récente de la Banque centrale européenne, majoré de dix points de pourcentage ;</li>
+    <li>une indemnité forfaitaire de 40 € pour frais de recouvrement par facture impayée.</li>
+  </ul>
+  <p>Le taux de référence est celui en vigueur au 1er janvier pour le premier semestre et au 1er juillet pour le second semestre de l’année concernée. Une indemnisation complémentaire peut être demandée sur justification si les frais de recouvrement dépassent le forfait, dans les conditions légales.</p>
+  <p>Aucun escompte n’est accordé pour paiement anticipé, sauf accord écrit contraire. Ces pénalités et cette indemnité forfaitaire ne s’appliquent pas aux consommateurs.</p>
+  <p>Lorsqu’un contrat hors établissement bénéficie des protections légales correspondantes, les règles impératives relatives à l’encaissement, notamment l’interdiction de recevoir un paiement pendant les sept premiers jours sauf exception légale, prévalent sur le devis.</p>
+  <h2>ARTICLE 8 — RÉTRACTATION</h2>
+  <h3>8.1. Bénéficiaires et délai</h3>
+  <p>Le consommateur qui conclut un contrat à distance ou hors établissement bénéficie de quatorze jours pour se rétracter, sans motif. Le délai court à compter du lendemain de la conclusion du contrat. S’il expire un samedi, dimanche ou jour férié ou chômé, il est prolongé jusqu’au premier jour ouvrable suivant.</p>
+  <p>Ces protections s’appliquent également aux contrats conclus hors établissement entre professionnels lorsque leur objet n’entre pas dans le champ de l’activité principale du professionnel sollicité et que celui-ci emploie au plus cinq salariés. Elles ne s’appliquent pas automatiquement à toute commande professionnelle en ligne.</p>
+  <h3>8.2. Modalités</h3>
+  <p>Le client peut communiquer sa décision avant l’expiration du délai par e-mail à <a href={`mailto:${seller.email}`}>{seller.email}</a> ou par courrier à l’adresse du prestataire. Il peut utiliser le <a href="#modele-retractation">formulaire ci-dessous</a> ou toute déclaration dénuée d’ambiguïté. Aucune justification n’est nécessaire.</p>
+  <p>Pour les contrats conclus par une interface en ligne, une fonctionnalité dédiée permet également la rétractation, sans frais, avec un accusé de réception immédiat sur un support durable.</p>
+  <p>Pour notifier votre rétractation en ligne, ouvrez <a href="/retractation">Renoncer au contrat ici</a>, accessible sans compte. Relisez votre déclaration, puis cliquez sur « Confirmer la rétractation ». L’accusé daté, comprenant le contenu de votre déclaration, est téléchargeable et imprimable depuis la confirmation et vous est adressé par e-mail. Si l’envoi par e-mail est retardé, la confirmation l’indique : conservez alors l’exemplaire téléchargeable. Une copie est conservée par le prestataire. La réception de la déclaration ne préjuge pas de votre éligibilité et ne déclenche pas automatiquement un remboursement.</p>
+  <h3>8.3. Commencement anticipé</h3>
+  <p>Une prestation payante ne commence avant la fin du délai qu’à la demande expresse du client bénéficiant du droit de rétractation, recueillie séparément de la simple acceptation des CGV.</p>
+  <p>Si le client se rétracte après un commencement régulièrement demandé, il doit uniquement le montant proportionné au service fourni jusqu’à sa décision, dans les conditions légales. Aucune somme n’est due à ce titre si les conditions légales d’information et de recueil de la demande expresse n’ont pas été respectées.</p>
+  <p>Le droit n’est perdu qu’après exécution complète du contrat, avec l’accord préalable exprès du client pour commencer et sa reconnaissance préalable de cette perte après exécution complète.</p>
+  <p>Dans le pack, la première séance ne constitue pas l’exécution complète : l’ensemble des séances et livrables convenus doit avoir été fourni.</p>
+  <h3>8.4. Remboursement</h3>
+  <p>Les sommes à restituer sont remboursées sans retard injustifié et au plus tard quatorze jours après l’information du prestataire, par le moyen de paiement initial, sauf accord exprès sur un autre moyen sans frais. Aucun frais administratif de rétractation n’est appliqué.</p>
+  <h2>ARTICLE 9 — ENGAGEMENTS ET RESPONSABILITÉ</h2>
+  <p>Le prestataire exécute avec diligence les prestations et fournit les livrables convenus. Les résultats commerciaux dépendent notamment de la situation, des décisions et de l’implication du client, de son marché et des services tiers. Aucun chiffre d’affaires, nombre de ventes ou gain de temps déterminé n’est garanti, sauf engagement exprès au contrat.</p>
+  <p>Pour les professionnels uniquement, la responsabilité contractuelle du prestataire au titre des dommages directs et prouvés est plafonnée :</p>
+  <ul>
+    <li>à 2 000 € au total par contrat pour une mission ponctuelle ;</li>
+    <li>à 2 000 € au total par période contractuelle de douze mois, à compter de l’activation ou de son anniversaire, pour l’abonnement Google.</li>
+  </ul>
+  <p>Ce plafond ne s’applique pas aux dommages corporels, au dol, à la faute lourde, ni aux responsabilités ou garanties qui ne peuvent légalement être limitées. Il ne peut être invoqué s’il prive une obligation essentielle de sa substance.</p>
+  <p>Il ne s’applique pas aux consommateurs ou non-professionnels, dont les droits à réparation et garanties légales demeurent applicables.</p>
+  <p>Aucune disposition ne décharge le prestataire des conséquences de ses propres erreurs au seul motif qu’un outil tiers intervient.</p>
+  <h2>ARTICLE 10 — CONFIDENTIALITÉ, DONNÉES ET DOCUMENTS</h2>
+  <p>Les parties préservent la confidentialité des informations non publiques reçues pendant la mission et les utilisent pour ses besoins, sous réserve d’une obligation légale ou d’une autorisation appropriée.</p>
+  <p>Les documents personnalisés remis et intégralement payés peuvent être utilisés et adaptés par le client pour sa propre activité, avec l’aide éventuelle d’un autre prestataire. Leur commercialisation ou diffusion à des tiers comme modèles réutilisables nécessite un accord écrit. Les droits du client sur ses propres éléments, ainsi que les droits préexistants du prestataire et des éditeurs tiers, sont conservés.</p>
+  <p>La politique de confidentialité décrit les traitements de données. L’acceptation des CGV ne constitue pas un consentement global à tous les traitements.</p>
+  <p>Lorsqu’une mission conduit Senria Entreprise à traiter des données pour le compte d’un client professionnel, un accord de sous-traitance adapté est conclu avant ces opérations. Il précise les instructions, la sécurité, les intervenants et le sort des données en fin de mission.</p>
+  <h2>ARTICLE 11 — EMPÊCHEMENT ET FIN DU CONTRAT</h2>
+  <p>En présence d’un événement remplissant les conditions légales de la force majeure, la partie empêchée informe l’autre et les obligations concernées sont suspendues ou le contrat prend fin selon les conditions légales. Les prestations non réalisées donnent lieu au décompte et aux restitutions applicables.</p>
+  <p>En cas de manquement, chaque partie peut exercer les recours légaux, notamment après mise en demeure lorsqu’elle est nécessaire.</p>
+  <h2>ARTICLE 12 — RÉCLAMATIONS, MÉDIATION ET LITIGES</h2>
+  <p>Les réclamations peuvent être adressées à <a href={`mailto:${seller.email}`}>{seller.email}</a> ou par courrier à l’adresse du prestataire.</p>
+  <p>Après une réclamation écrite préalable restée sans solution satisfaisante, le consommateur peut saisir gratuitement le médiateur auquel le prestataire adhère :<br />
+    Centre de la Médiation de la Consommation de Conciliateurs de Justice — CM2C.<br />
+    49 rue de Ponthieu, 75008 Paris.<br />
+    <a href="https://www.cm2c.net">https://www.cm2c.net</a>.<br />
+    Saisine : <a href="https://www.cm2c.net/declarer-un-litige.php">https://www.cm2c.net/declarer-un-litige.php</a>.</p>
+  <p>La demande doit notamment être présentée dans l’année suivant la réclamation écrite au prestataire et respecter les conditions légales de recevabilité. La médiation est facultative et ne prive pas le consommateur d’un recours au juge.</p>
+  <p>Le droit français s’applique, sous réserve des protections impératives du consommateur. Les litiges relèvent des juridictions compétentes selon les règles légales applicables.</p>
+  <h2 id="modele-retractation">FORMULAIRE DE RÉTRACTATION</h2>
+  <p>À compléter et à envoyer uniquement si vous souhaitez vous rétracter.</p>
+  <p>À l’attention d’{seller.legalName}, entrepreneur individuel — Senria Entreprise, {seller.address}. E-mail : <a href={`mailto:${seller.email}`}>{seller.email}</a>.</p>
+  <p>Je vous notifie par la présente ma rétractation du contrat portant sur la prestation suivante :<br />
+    Prestation et référence de commande :<br />
+    Commandée le :<br />
+    Nom du ou des consommateurs :<br />
+    Adresse du ou des consommateurs :<br />
+    Date :<br />
+    Signature du ou des consommateurs, uniquement en cas d’envoi sur papier :</p>
 </Layout>
+
+<style>
+  p, li { overflow-wrap: anywhere; }
+</style>

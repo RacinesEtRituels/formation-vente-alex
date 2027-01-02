@@ -6,6 +6,6 @@ import vercel from '@astrojs/vercel';
 export default defineConfig({
   site: "https://formation-vente-alex.vercel.app",
   // Accueil, questionnaire et CGV sont rendus à la demande (prix lus dans Pilotage360) ; le reste est statique.
-  adapter: vercel(),
+  adapter: vercel({ maxDuration: 60 }),
   server: { port: 5176 },
 });

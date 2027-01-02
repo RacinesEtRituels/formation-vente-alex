@@ -1,4 +1,5 @@
 ---
+import WithdrawalLink from '../components/WithdrawalLink.astro';
 interface Props {
 	title: string;
 	description?: string;
@@ -50,6 +51,7 @@ const {
 				<a href="/mentions-legales">Mentions légales</a> |
 				<a href="/cgv">CGV</a> |
 				<a href="/politique-de-confidentialite">Confidentialité</a>
+				<WithdrawalLink />
 			</div>
 			© {new Date().getFullYear()} Senria Entreprise — Tous droits réservés
 		</footer>

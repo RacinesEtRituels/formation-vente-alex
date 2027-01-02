@@ -1,6 +1,7 @@
 ---
 import { chargerOffres, montant } from "../data/offres";
 import "../styles/home.css";
+import WithdrawalLink from '../components/WithdrawalLink.astro';
 
 export const prerender = false;
 
@@ -10,7 +11,7 @@ const STRIPE_LINKS = Object.fromEntries(
 	coachingOffers.map(({ slug, stripeUrl }) => [slug, stripeUrl]),
 );
 // Date de la version des CGV en ligne, enregistrée avec chaque réservation.
-const CGV_VERSION = "2026-12-30";
+const CGV_VERSION = "2027-01-02";
 const LEAD_ENDPOINT =
 	"https://fjfutavsdlnernwtdsfu.supabase.co/functions/v1/formation-lead";
 
@@ -184,6 +185,7 @@ const coachingVideoUrl = "https://app.heygen.com/embeds/e6545eead0ac4fb5ab50920c
 					<a href="/mentions-legales">Mentions légales</a>
 					<a href="/cgv">CGV</a>
 					<a href="/politique-de-confidentialite">Confidentialité</a>
+					<WithdrawalLink />
 				</div>
 			</div>
 		</footer>

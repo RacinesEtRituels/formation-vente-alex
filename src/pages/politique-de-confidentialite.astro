@@ -4,159 +4,146 @@ import { seller } from "../data/seller.mjs";
 ---
 
 <Layout title="Politique de confidentialité | Senria Entreprise">
-	<h1>Politique de confidentialité</h1>
-	<p>Dernière mise à jour : 30 décembre 2026</p>
-	<p>
-		Cette politique explique quelles données personnelles ce site recueille,
-		pourquoi, où elles sont conservées et comment exercer vos droits,
-		conformément au Règlement général sur la protection des données (RGPD).
-	</p>
-
-	<h2>Responsable du traitement</h2>
-	<p>
-		Alexandre Boehler, entrepreneur individuel (Senria Entreprise),{" "}
-		{seller.address} — contact :{" "}
-		<a href={`mailto:${seller.email}`}>{seller.email}</a>
-	</p>
-
-	<h2>Données recueillies</h2>
-	<ul>
-		<li>
-			<strong>Questionnaire « Où perdez-vous du temps ? »</strong> (page{" "}
-			<a href="/audit">/audit</a>) : votre prénom, votre adresse e-mail et vos
-			réponses, avec les scores qui en découlent. L’adresse e-mail est
-			obligatoire : sans elle, le résultat ne peut pas être affiché ni vous
-			être envoyé. Le prénom est facultatif.
-		</li>
-		<li>
-			<strong>Réservation d’une séance de coaching</strong> (page{" "}
-			<a href="/formation-vente">/formation-vente</a>) : votre prénom et votre
-			adresse e-mail (obligatoires, sans eux la réservation est impossible),
-			votre téléphone si vous le donnez, la formule choisie, le format souhaité,
-			ainsi que la version des CGV acceptée et votre éventuelle demande de
-			commencer avant la fin du délai de rétractation, avec leur date.
-		</li>
-		<li>
-			<strong>Paiement</strong> : il se fait sur la page sécurisée de Stripe.
-			Stripe nous transmet votre nom, votre adresse e-mail et la référence de
-			la commande. Vos données bancaires ne nous sont jamais transmises.
-		</li>
-		<li>
-			<strong>Préparation de votre projet</strong> (page d’accueil) : ce que
-			vous saisissez reste dans votre navigateur. Rien ne nous est envoyé,
-			sauf si vous choisissez de nous l’écrire par e-mail.
-		</li>
-	</ul>
-
-	<h2>Pourquoi nous les utilisons</h2>
-	<ul>
-		<li>
-			Vous envoyer le résultat du questionnaire et répondre à votre demande
-			(démarche que vous avez sollicitée).
-		</li>
-		<li>
-			Gérer votre réservation, votre paiement et fixer la date de votre séance
-			(exécution du contrat).
-		</li>
-		<li>
-			Tenir notre comptabilité et conserver la preuve des contrats conclus en
-			ligne (obligations légales).
-		</li>
-		<li>
-			Proposer une prestation en lien avec votre résultat : si vous êtes un
-			professionnel, je peux vous l’adresser par e-mail sur la base de notre
-			intérêt légitime, et vous pouvez vous y opposer à tout moment, simplement,
-			en répondant au message. À un particulier, je n’adresse aucune
-			proposition commerciale sans son accord préalable.
-		</li>
-	</ul>
-	<p>
-		Nous n’envoyons pas de newsletter et nous ne vendons ni ne louons vos
-		données.
-	</p>
-
-	<h2>Qui y a accès et où elles sont hébergées</h2>
-	<p>
-		J’accède personnellement à vos données. Les prestataires techniques
-		ci-dessous les traitent pour mon compte, selon mes instructions :
-	</p>
-	<ul>
-		<li>
-			<strong>Supabase</strong> : base de données où sont enregistrés les
-			demandes et réservations, hébergée à Londres (Royaume-Uni), pays que la
-			Commission européenne reconnaît comme offrant un niveau de protection
-			adéquat.
-		</li>
-		<li><strong>Stripe</strong> : paiement des séances.</li>
-		<li><strong>Vercel</strong> : hébergement du site.</li>
-		<li><strong>IONOS</strong> : messagerie de l’adresse contact@senria.app.</li>
-		<li>
-			<strong>HeyGen</strong> : diffusion de la vidéo de présentation de la page
-			formation, seulement si vous acceptez de la lancer.
-		</li>
-		<li>
-			<strong>Telegram</strong> : je reçois une simple alerte « nouveau
-			questionnaire reçu », sans votre nom, votre e-mail ni vos réponses.
-		</li>
-		<li>
-			L’outil de visioconférence convenu avec vous pour la séance, le cas
-			échéant.
-		</li>
-	</ul>
-	<p>
-		Certains de ces prestataires peuvent traiter des données hors de l’Union
-		européenne. Vous pouvez obtenir, sur simple demande à{" "}
-		<a href={`mailto:${seller.email}`}>{seller.email}</a>, la liste des pays
-		concernés et les garanties prévues pour chaque prestataire.
-	</p>
-
-	<h2>Durée de conservation</h2>
-	<ul>
-		<li>
-			<strong>Questionnaire sans suite</strong> : 3 ans au plus à compter de la
-			collecte ou de votre dernier contact avec nous, puis suppression.
-		</li>
-		<li>
-			<strong>Clients</strong> : les données nécessaires à l’exécution des
-			prestations sont conservées pendant la relation contractuelle. À son
-			terme, seules les données nécessaires aux obligations légales ou à la
-			preuve sont archivées, avec un accès restreint, pendant la durée
-			applicable. Les autres données sont supprimées ou anonymisées lorsqu’elles
-			ne sont plus nécessaires.
-		</li>
-		<li>
-			<strong>Pièces comptables</strong> : 10 ans à compter de la clôture de
-			l’exercice concerné.
-		</li>
-		<li>
-			<strong>Contrats conclus en ligne avec un consommateur pour 120 € ou
-			plus</strong> (par exemple la séance unique ou le pack) : 10 ans à compter
-			de la livraison de la prestation, comme le prévoit le Code de la
-			consommation.
-		</li>
-	</ul>
-
-	<h2>Vos droits</h2>
-	<p>
-		Vous pouvez accéder à vos données, les faire corriger ou effacer et limiter
-		leur utilisation. Vous pouvez vous opposer à leur utilisation fondée sur
-		notre intérêt légitime, notamment pour la prospection, et récupérer les
-		données fournies pour l’exécution d’un contrat. Écrivez à{" "}
-		<a href={`mailto:${seller.email}`}>{seller.email}</a> : je vous réponds sous
-		un mois. Vous pouvez aussi adresser une réclamation à la CNIL{" "}
-		(<a href="https://www.cnil.fr" rel="noopener">cnil.fr</a>).
-	</p>
-
-	<h2>Cookies et vidéo</h2>
-	<p>
-		Ce site ne dépose aucun cookie de mesure d’audience ni de publicité, et ses
-		polices sont hébergées sur le site lui-même.
-	</p>
-	<p>
-		Le lecteur HeyGen est désactivé par défaut. Il n’est chargé qu’après votre
-		accord, donné au niveau de la vidéo ; HeyGen peut alors déposer ses propres
-		traceurs. Vous pouvez refuser sans perdre l’accès au reste du site, et
-		retirer votre accord en rechargeant la page. Stripe peut aussi déposer des
-		cookies sur sa propre page de paiement.
-	</p>
+  <h1>Politique de confidentialité</h1>
+  <p>Dernière mise à jour : 2 janvier 2027.</p>
+  <p>Cette politique présente l’utilisation des données personnelles dans le cadre du site <a href="https://entreprise.senria.app">https://entreprise.senria.app</a> et des prestations de Senria Entreprise.</p>
+  <h2>1. RESPONSABLE DU TRAITEMENT</h2>
+  <p>{seller.legalName}, entrepreneur individuel (EI), nom commercial Senria Entreprise.<br />
+    Adresse : {seller.address}.<br />
+    Contact : <a href={`mailto:${seller.email}`}>{seller.email}</a>. Téléphone : {seller.phone}.</p>
+  <p>Vous pouvez utiliser cette adresse e-mail pour vos questions et pour exercer vos droits.</p>
+  <h2>2. DONNÉES CONCERNÉES</h2>
+  <p>Selon votre utilisation du site et des services :</p>
+  <ul>
+    <li>Déclaration de rétractation : prénom, nom, adresse e-mail choisie pour l’accusé, indications permettant d’identifier le contrat, référence et date de réception ainsi que suivi de l’accusé. Le contenu de la déclaration est conservé dans l’accusé, adressé au client avec copie au prestataire.</li>
+    <li>Questionnaire gratuit : prénom, adresse e-mail, réponses, scores et profil résultant du questionnaire.</li>
+    <li>Réservation : identité, e-mail, téléphone si vous choisissez de le fournir, formule, format et informations nécessaires à l’organisation.</li>
+    <li>Relation commerciale : demandes, devis, commandes, factures, échanges et informations utiles aux prestations.</li>
+    <li>Coaching : notes, situations commerciales communiquées, plan personnalisé et bilan ; avec votre accord spécifique, enregistrement audio et transcription.</li>
+    <li>Paiement : informations de commande, facturation, références de transaction et statut du règlement transmis par Stripe.</li>
+    <li>Utilisation du site et des services tiers : données techniques nécessaires au fonctionnement et à la sécurité, telles que l’adresse IP, les informations du navigateur et les journaux techniques ; après votre accord lorsqu’il est requis, données liées au lecteur vidéo.</li>
+  </ul>
+  <p>Les informations nécessaires sont indiquées lors de leur collecte. Sans elles, le service correspondant peut ne pas pouvoir être fourni. Le téléphone de réservation, l’accord commercial et l’accord d’enregistrement sont facultatifs.</p>
+  <p>Les éléments saisis dans le préparateur de projet restent dans votre navigateur tant que vous ne choisissez pas de les transmettre, notamment par e-mail.</p>
+  <h2>3. FINALITÉS ET BASES LÉGALES</h2>
+  <h3>Déclaration de rétractation</h3>
+  <p>Les données servent à recevoir et traiter votre rétractation, vous adresser un accusé et conserver la preuve de votre démarche, sur le fondement de nos obligations légales et de la gestion du contrat. Pour limiter les abus, le serveur du site transforme l’adresse IP transmise par l’hébergeur en un jeton pseudonymisé renouvelé chaque heure. Seuls ce jeton et un compteur sont transmis à la base, sans adresse IP brute ni association à la déclaration conservée. Les compteurs de plus de deux heures sont supprimés automatiquement lors des dépôts et de la reprise planifiée des envois. Cette protection repose sur notre intérêt légitime à assurer le fonctionnement du service et ne constitue pas un suivi publicitaire.</p>
+  <h3>Résultat du questionnaire</h3>
+  <p>Les réponses et coordonnées servent à calculer et à vous communiquer le résultat demandé. La base légale est l’exécution du service gratuit demandé. Les scores présentent des pistes d’amélioration et ne constituent pas une décision automatisée produisant un effet juridique ou comparable à votre égard.</p>
+  <h3>Proposition commerciale</h3>
+  <p>Après le questionnaire, une proposition personnalisée par e-mail n’est adressée qu’avec votre accord spécifique, recueilli séparément de la demande de résultat. La base légale est votre consentement. Le résultat est fourni même sans cet accord.</p>
+  <p>Vous pouvez retirer votre accord en répondant au message ou en écrivant à <a href={`mailto:${seller.email}`}>{seller.email}</a>. Senria Entreprise n’envoie pas de newsletter et ne vend ni ne loue vos données.</p>
+  <h3>Demandes, devis, commandes et prestations</h3>
+  <p>Les informations servent à répondre à vos demandes, préparer un devis, organiser les séances, fournir les prestations et assurer le suivi convenu. La base légale est le contrat ou les mesures précontractuelles prises à votre demande.</p>
+  <h3>Assistance au traitement de certains courriels</h3>
+  <p>Les messages orientés vers le circuit d’assistance « support, commande ou retour » peuvent être analysés avec OpenAI, par l’intermédiaire de Make, pour préparer un brouillon de réponse. Ce circuit utilise l’adresse de l’expéditeur, l’objet et le contenu du message transmis. L’envoi de la réponse reste soumis à validation humaine.</p>
+  <p>La base légale est l’intérêt légitime d’organiser le traitement des demandes et d’assister la rédaction des réponses, dans le respect de vos droits. Vous pouvez vous opposer à cette assistance pour les échanges vous concernant en écrivant à <a href={`mailto:${seller.email}`}>{seller.email}</a>.</p>
+  <h3>Facturation et comptabilité</h3>
+  <p>Les données nécessaires sont conservées pour les obligations comptables et fiscales. La base légale est l’obligation légale.</p>
+  <h3>Organisation, sécurité et défense des droits</h3>
+  <p>Certaines données servent à organiser le suivi des demandes, assurer la sécurité et gérer une réclamation ou un litige. La base légale est l’intérêt légitime correspondant, dans le respect de vos droits.</p>
+  <h3>Enregistrement audio et vidéo intégrée</h3>
+  <p>L’enregistrement audio facultatif et l’activation des traitements non nécessaires liés à la vidéo reposent sur votre consentement, selon les modalités ci-dessous.</p>
+  <h2>4. AUDIO DES SÉANCES ET IA</h2>
+  <p>Un enregistrement audio peut être proposé pour préparer le plan commercial et le bilan sans omettre les points importants. Votre accord est demandé séparément avant l’enregistrement. Vous pouvez refuser, retirer votre accord ou demander l’arrêt de l’enregistrement. La séance reste assurée avec une prise de notes manuelle.</p>
+  <p>L’enregistrement et sa transcription sont réalisés localement sur le Mac du prestataire. Les fichiers audio et les transcriptions ne sont pas transmis à ChatGPT ou à Claude pour préparer les documents issus de la séance.</p>
+  <p>Dans ce cadre, seules des synthèses réellement anonymisées peuvent être utilisées avec ChatGPT et Claude. Elles doivent empêcher l’identification du client ou d’autres personnes, y compris par recoupement. Le simple remplacement d’un nom par un pseudonyme ne suffit pas.</p>
+  <p>Cette organisation propre aux enregistrements de coaching est distincte du circuit d’assistance aux courriels décrit à l’article 3.</p>
+  <p>Les visioconférences passent par Google Meet : Google traite les données nécessaires à leur transmission et à leur fonctionnement.</p>
+  <h2>5. DESTINATAIRES</h2>
+  <p>Au sein de Senria Entreprise, Alexandre Boehler traite les informations nécessaires aux demandes et aux prestations.</p>
+  <p>Les services suivants interviennent selon votre utilisation :</p>
+  <ul>
+    <li>Vercel : hébergement et fonctionnement du site.</li>
+    <li>Supabase : formulaires, demandes et données de gestion dans Pilotage360 ; base principale configurée à Londres, au Royaume-Uni.</li>
+    <li>Stripe : paiements et opérations associées.</li>
+    <li>Resend (Plus Five Five, Inc.) : transmission de l’accusé de réception de votre rétractation, avec le contenu de votre déclaration, à l’adresse choisie et en copie au prestataire.</li>
+    <li>IONOS, Apple iCloud, Make et Gmail : réception, acheminement, copie et gestion des échanges par e-mail.</li>
+    <li>Google Meet : visioconférences.</li>
+    <li>OpenAI, via son API appelée par Make : assistance à l’analyse et à la rédaction pour les courriels orientés vers ce circuit.</li>
+    <li>Telegram : notifications de suivi au prestataire. Dans le parcours du questionnaire actuellement utilisé, l’alerte signale une nouvelle demande sans transmettre le prénom, l’e-mail, les scores ni les réponses ; les détails sont consultés dans Pilotage360.</li>
+    <li>HeyGen : fourniture du lecteur vidéo lorsque vous acceptez son activation.</li>
+  </ul>
+  <p>Les échanges reçus à l’adresse professionnelle sont acheminés vers iCloud puis copiés vers Gmail au moyen de Make. Le compte Make utilisé est configuré en zone européenne EU2.</p>
+  <p>Certains fournisseurs traitent également des données pour leurs propres obligations ou finalités, notamment la sécurité, la prévention de la fraude ou le respect de la réglementation, selon leur rôle et leur politique de confidentialité.</p>
+  <p>Des informations peuvent être communiquées aux organismes, conseils ou autorités habilités lorsque cela est nécessaire et légalement justifié.</p>
+  <p>Le traitement, pour le compte d’un client professionnel, des données de ses propres clients fait l’objet d’un accord de sous-traitance distinct. Ces données ne sont pas librement réutilisées pour la prospection de Senria Entreprise.</p>
+  <h2>6. LOCALISATION ET TRANSFERTS INTERNATIONAUX</h2>
+  <p>Les localisations principales identifiées sont le Royaume-Uni pour la base Supabase et l’Union européenne pour la zone Make EU2. Selon les fournisseurs, des données peuvent également être traitées ou accessibles hors de l’Espace économique européen, notamment aux États-Unis. Certains intervenants disposent de sous-traitants dans d’autres pays, indiqués dans leurs listes actualisées.</p>
+  <p>Les mécanismes décrits par les documents des fournisseurs sont les suivants :</p>
+  <p>— Supabase : la base principale et ses sauvegardes sont rattachées à la région choisie. Le Royaume-Uni bénéficie d’une décision d’adéquation. Le contrat de traitement intègre des clauses contractuelles types pour les transferts auxquels elles sont nécessaires.<br />
+    <a href="https://supabase.com/legal/customer-resources/data-processing-addendum">https://supabase.com/legal/customer-resources/data-processing-addendum</a>.</p>
+  <p>— Make : son accord de traitement fait partie de ses conditions d’utilisation. Il prévoit des mécanismes pour les transferts hors de l’EEE, notamment les clauses contractuelles types ; pour les transferts à Celonis Inc., il prévoit aussi le cadre UE–États-Unis lorsqu’il est applicable. Le choix d’une zone européenne ne signifie pas que tous les accès et fournisseurs externes restent dans l’UE.<br />
+    <a href="https://www.make.com/terms-and-conditions">https://www.make.com/terms-and-conditions</a>.<br />
+    <a href="https://cdn.make.com/cms/documents/data-processing-agreement.pdf">https://cdn.make.com/cms/documents/data-processing-agreement.pdf</a>.</p>
+  <p>— Vercel : son accord de traitement prévoit des mécanismes de transfert internationaux, dont les clauses contractuelles types de la Commission européenne.<br />
+    <a href="https://vercel.com/legal/dpa">https://vercel.com/legal/dpa</a>.</p>
+  <p>— Resend : son accord de traitement prévoit notamment des clauses contractuelles types pour les transferts concernés hors de l’Espace économique européen, notamment aux États-Unis.<br />
+    <a href="https://resend.com/legal/dpa">https://resend.com/legal/dpa</a>.</p>
+  <p>— Stripe : ses accords de traitement et de transfert définissent les mécanismes applicables selon les opérations et les pays concernés.<br />
+    <a href="https://stripe.com/legal/dpa">https://stripe.com/legal/dpa</a>.</p>
+  <p>— Apple : Apple indique recourir aux clauses contractuelles types pour les transferts de données collectées dans l’EEE, au Royaume-Uni et en Suisse. Sa politique décrit notamment des traitements aux États-Unis.<br />
+    <a href="https://www.apple.com/legal/privacy/en-ww/">https://www.apple.com/legal/privacy/en-ww/</a>.</p>
+  <p>— Google, pour Gmail et Meet : Google décrit le recours aux décisions d’adéquation, au cadre UE–États-Unis et aux clauses contractuelles types selon le transfert concerné.<br />
+    <a href="https://policies.google.com/privacy/frameworks?hl=fr">https://policies.google.com/privacy/frameworks?hl=fr</a>.</p>
+  <p>— OpenAI : pour les services API, le contrat de traitement prévoit le cadre applicable et les clauses contractuelles types pour les transferts concernés. Ces conditions API sont distinctes de celles des comptes personnels ChatGPT.<br />
+    <a href="https://openai.com/policies/data-processing-addendum/">https://openai.com/policies/data-processing-addendum/</a>.</p>
+  <p>— HeyGen : sa politique décrit des traitements aux États-Unis et sa participation au cadre UE–États-Unis pour les transferts qui en relèvent.<br />
+    <a href="https://www.heygen.com/privacy">https://www.heygen.com/privacy</a>.</p>
+  <p>— Telegram : sa politique indique un stockage aux Pays-Bas des données des utilisateurs inscrits dans l’EEE et décrit des transferts internes vers certaines entités des îles Vierges britanniques et des Émirats arabes unis, encadrés, selon Telegram, par des clauses contractuelles types. Cette description de transferts internes ne constitue pas une garantie générale de tout usage professionnel de Telegram. Les données identifiantes du questionnaire ne sont pas incluses dans l’alerte actuellement utilisée.<br />
+    <a href="https://telegram.org/privacy/eu">https://telegram.org/privacy/eu</a>.</p>
+  <p>IONOS met à disposition les informations sur son accord de sous-traitance à l’adresse :<br />
+    <a href="https://www.ionos.fr/assistance/protection-des-donnees/informations-generales-sur-lordonnance-de-base-sur-la-protection-des-donnees-odsgd/accord-de-sous-traitance/">https://www.ionos.fr/assistance/protection-des-donnees/informations-generales-sur-lordonnance-de-base-sur-la-protection-des-donnees-odsgd/accord-de-sous-traitance/</a>.</p>
+  <p>Vous pouvez demander des précisions et obtenir les garanties applicables ou les modalités d’accès à leur copie à <a href={`mailto:${seller.email}`}>{seller.email}</a>. Les liens ci-dessus permettent également de consulter les documents publiés par les fournisseurs.</p>
+  <h2>7. DURÉES DE CONSERVATION</h2>
+  <h3>Déclarations de rétractation et accusés</h3>
+  <p>Les déclarations et leurs accusés sont conservés pendant leur traitement, puis archivés avec un accès restreint pour la preuve et la défense des droits, en principe pendant cinq ans après la clôture du dossier, sous réserve d’une obligation légale plus longue, notamment pour l’archivage du contrat électronique. Les compteurs techniques de limitation des abus suivent la durée courte indiquée à l’article 3.</p>
+  <h3>Questionnaire</h3>
+  <p>En l’absence de commande ou d’échange en cours, les données sont supprimées au plus tard trois mois après la communication du résultat. Si une demande ou une relation commerciale se poursuit, seules les données encore nécessaires sont conservées pour cette relation, puis selon les règles d’archivage applicables.</p>
+  <h3>Enregistrements et transcriptions</h3>
+  <p>Les fichiers audio et leurs transcriptions sont supprimés au plus tard trente jours après chaque séance, et plus tôt s’ils ne sont plus utiles.</p>
+  <h3>Notifications Telegram</h3>
+  <p>Les notifications Telegram de suivi des questionnaires sont supprimées au plus tard trente jours après réception. Le parcours actuellement utilisé envoie seulement une alerte sans les informations identifiantes mentionnées à l’article 5.</p>
+  <h3>Dossier client et pièces commerciales</h3>
+  <p>Les données opérationnelles sont conservées pendant la réalisation et le suivi de la prestation. Ensuite, seules les pièces nécessaires sont archivées avec un accès restreint pour la preuve du contrat et la défense des droits, en principe pendant cinq ans après la fin de la relation, sous réserve d’un délai légal différent.</p>
+  <p>Les factures et pièces comptables sont conservées dix ans à compter de la clôture de l’exercice concerné.</p>
+  <p>Les contrats électroniques avec un consommateur d’au moins 120 € sont conservés pendant la période précédant leur exécution, puis dix ans à compter de leur exécution. Le client peut en demander l’accès à <a href={`mailto:${seller.email}`}>{seller.email}</a>.</p>
+  <p>Une trace limitée des accords, retraits ou oppositions peut être conservée dans la mesure nécessaire pour respecter ces choix et en justifier. Elle ne sert pas à poursuivre une prospection refusée.</p>
+  <h3>Historiques techniques et sauvegardes</h3>
+  <p>Dans les offres actuellement contrôlées, les historiques de diagnostic accessibles au prestataire couvrent un jour pour les journaux API et base de données Supabase, et sept jours pour l’historique des exécutions Make.</p>
+  <p>Pour les journaux d’exécution Vercel, la fenêtre de consultation est celle attachée à l’offre souscrite et aux fonctions activées : les fenêtres standard publiées par l’hébergeur vont d’une heure à trente jours. Les critères par offre sont accessibles à l’adresse <a href="https://vercel.com/docs/logs/runtime">https://vercel.com/docs/logs/runtime</a>.</p>
+  <p>Resend indique conserver les contenus et métadonnées des e-mails envoyés, événements de livraison et journaux pendant trente jours sur l’offre utilisée, et ses sauvegardes pendant sept jours. Cette durée propre au fournisseur ne remplace pas notre archivage des déclarations et accusés. Source : <a href="https://resend.com/security/gdpr/">informations de Resend sur les données personnelles</a>.</p>
+  <p>Ces fenêtres de consultation ne doivent pas être confondues avec la suppression physique de toute copie interne détenue par un fournisseur.</p>
+  <p>Les copies de sécurité et traces internes peuvent subsister pour la restauration, la sécurité, le traitement d’un incident ou une obligation légale, suivant les conditions et cycles de suppression du fournisseur. Elles ne servent pas à prolonger l’usage commercial d’un dossier supprimé.</p>
+  <p>À titre de précision, le contrat Supabase prévoit, après suppression d’un projet ou suppression ou résiliation du compte, la suppression des données et sauvegardes associées sous trente jours, avec notamment une exception pour certaines traces système jusqu’à 365 jours après cet événement, et les exceptions légales. Cet événement est distinct de la suppression d’une fiche individuelle dans un projet qui reste actif.</p>
+  <p>Les demandes d’effacement sont traitées sur les données et copies concernées, en tenant compte des exceptions légales et des obligations des fournisseurs. Une restauration ne doit pas réintroduire dans l’usage courant des données qui doivent rester supprimées.</p>
+  <p>Les durées d’archivage ne justifient pas de conserver systématiquement l’intégralité d’un questionnaire, d’un échange ou d’un enregistrement.</p>
+  <h2>8. COOKIES ET LECTEUR VIDÉO</h2>
+  <p>Senria Entreprise n’utilise pas d’outil propre de mesure d’audience ou de ciblage publicitaire. Les polices du site sont hébergées localement. Les traceurs strictement nécessaires au service demandé peuvent être utilisés sans consentement ; les autres nécessitent votre accord lorsqu’il est requis.</p>
+  <p>Le lecteur HeyGen est bloqué par défaut. Il est chargé après votre action sur « Accepter et lancer la vidéo ». Avant ce choix, une information présente le fournisseur, l’utilisation de traceurs et le lien vers sa politique. Refuser laisse le reste du site accessible.</p>
+  <p>Le site ne mémorise pas durablement ce choix de chargement : recharger la page retire le lecteur et fait réapparaître le blocage initial. Vous pouvez ainsi interrompre son chargement et ne pas le réactiver. Les cookies déjà déposés ne sont pas automatiquement supprimés par ce rechargement ; vous pouvez les supprimer dans les réglages de votre navigateur.</p>
+  <p>Le contrôle du lecteur HeyGen réalisé le 1er janvier 2027 a relevé notamment les cookies suivants et leurs échéances techniques :</p>
+  <ul>
+    <li>__cf_bm : protection contre les robots, environ trente minutes, renouvelables selon l’activité ;</li>
+    <li>__Host-heygen_guest_session : session technique de visiteur, échéance observée de trente jours ;</li>
+    <li>_dd_s : suivi technique de session et diagnostic Datadog, échéance de cookie observée de trente jours ;</li>
+    <li>i18next : préférence de langue, échéance observée d’un an ;</li>
+    <li>x-movio-v-id : identifiant technique de visiteur, échéance observée d’un an.</li>
+  </ul>
+  <p>Ces échéances de cookies ne sont pas les durées de conservation des données sur les serveurs. Le fonctionnement effectif peut varier selon le navigateur, le blocage des cookies tiers, les interactions et les évolutions du lecteur. Certains cookies peuvent être renouvelés lors d’une utilisation ultérieure.</p>
+  <p>HeyGen décrit également ses traitements techniques et de mesure d’utilisation dans sa politique : <a href="https://www.heygen.com/privacy">https://www.heygen.com/privacy</a>.</p>
+  <p>Lorsque vous ouvrez une page de paiement Stripe, les traitements et traceurs propres à cette page sont décrits dans les informations de Stripe : <a href="https://stripe.com/privacy">https://stripe.com/privacy</a>.</p>
+  <h2>9. SÉCURITÉ</h2>
+  <p>Senria Entreprise prend des mesures de protection adaptées aux données et aux risques, contre les accès non autorisés, la perte et la divulgation. Les accès sont limités aux besoins des prestations.</p>
+  <p>Les opérations de suppression prennent en compte les copies présentes dans les messageries, Pilotage360 et les outils utilisés, dans les limites des obligations de conservation applicables.</p>
+  <h2>10. VOS DROITS</h2>
+  <p>Selon la situation et la base légale, vous pouvez demander l’accès, la rectification, l’effacement, la limitation, la portabilité de vos données, vous opposer aux traitements fondés sur l’intérêt légitime et retirer votre consentement sans effet rétroactif. Vous pouvez vous opposer à tout moment à la prospection commerciale.</p>
+  <p>Écrivez à <a href={`mailto:${seller.email}`}>{seller.email}</a> ou à l’adresse du responsable du traitement. Une réponse est apportée en principe dans un délai d’un mois. Si une prolongation légale est nécessaire, vous en êtes informé avec ses motifs. Un justificatif d’identité n’est demandé qu’en présence d’un doute raisonnable sur l’identité du demandeur.</p>
+  <p>Vous pouvez également adresser une réclamation à la CNIL : <a href="https://www.cnil.fr/fr/plaintes">https://www.cnil.fr/fr/plaintes</a>.</p>
+  <h2>11. ÉVOLUTION</h2>
+  <p>Cette politique est actualisée lorsque les traitements évoluent. Une nouvelle utilisation nécessitant votre accord fait l’objet d’une demande distincte. Les modifications importantes sont signalées de manière adaptée.</p>
 </Layout>
+
+<style>
+  p, li { overflow-wrap: anywhere; }
+</style>

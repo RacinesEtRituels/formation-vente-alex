@@ -5,3 +5,6 @@ verify_jwt = false
 
 [functions.formation-lead]
 verify_jwt = false
+
+[functions.entreprise-withdrawal]
+verify_jwt = false
